@@ -32,16 +32,19 @@ te lezen zonder los in de data te duiken.
 | ~~Doorklikken vanuit vacature naar bijbehorende sollicitaties~~ ✅ | Afgerond: aantal sollicitaties als link, filtert door naar `/beheer/sollicitaties.html?vacatureId=...` | Must | S |
 | Filteren/zoeken in sollicitatie-overzicht (op vacature, status, naam, periode) | Geen enkel filter of zoekveld aanwezig, alles staat in 1 lange tabel | Must | S |
 | ~~Bulk-export van sollicitaties (CSV/Excel)~~ ✅ | Afgerond: "Exporteren (CSV)"-knop, respecteert actieve filters (vacature/zoekterm), puntkomma-gescheiden voor Excel NL | Must | S |
-| CV-voorbeeld direct in het dossier (i.p.v. alleen downloaden) | `/beheer/sollicitatie-dossier.html` toont naam, contactgegevens en motivatietekst al; CV/motivatiebrief zijn nog alleen als downloadlink te openen, geen voorvertoning in de browser zelf | Must | M |
+| PDF/Word-voorbeeld direct in het dossier (i.p.v. alleen downloaden) | `/beheer/sollicitatie-dossier.html` toont naam, contactgegevens en motivatietekst al; CV/motivatiebrief zijn nog alleen als downloadlink te openen, geen voorvertoning in de browser zelf. **Herbevestigd door Iska** (meeting 3 dec), met expliciete vraag welke viewer-opties er zijn (PDF is met een `<iframe>`/PDF.js relatief eenvoudig, Word is lastiger: ofwel server-side naar PDF converteren, ofwel een externe viewer embedden — nader uit te zoeken) | Must | M |
 | ~~Interne notities per sollicitatie (bv. interviewaantekeningen, indruk collega)~~ ✅ | Afgerond: notitieveld (rich text) in het dossier, HR-only | Should | S |
 | Bulk-acties (meerdere sollicitaties tegelijk van status wijzigen of verwijderen) | Status wijzigen/verwijderen kan nu alleen 1-voor-1 | Should | M |
 | Paginering in het sollicitatie-overzicht | Alle sollicitaties worden in 1 keer geladen en getoond; wordt onwerkbaar bij groei | Should | S |
-| Dubbele-sollicitatie-detectie (zelfde e-mailadres, zelfde/andere vacature) | Geen controle; een kandidaat kan ongemerkt meerdere keren solliciteren | Should | M |
+| Dubbele-sollicitatie-detectie (zelfde e-mailadres, zelfde/andere vacature) | Geen controle; een kandidaat kan ongemerkt meerdere keren solliciteren. **Herbevestigd door Iska** (meeting 3 dec): expliciet genoemd als dubbele check op zowel telefoonnummer als e-mailadres | Should | M |
 | Labels/tags voor sollicitaties (bv. "referral", "intern doorverwezen", "senior") | Alleen de vaste statusreeks bestaat, geen vrije categorisering | Could | M |
 | Beoordeling/score per sollicitant (bv. 1-5 sterren) | Geen scoreveld | Could | S |
 | Kanban/pipeline-weergave (slepen tussen statussen) i.p.v. alleen een tabel | Status wijzigen kan alleen via een dropdown per rij | Could | L |
-| Zelf-configureerbare kolommen in het sollicitatie-overzicht (beheren + toevoegen) | Alleen de vaste, hardcoded kolommen bestaan nu; "toevoegen" betekent in de praktijk een uitbreidbaar datamodel, niet alleen een ander UI-laagje. Genoemd door Iska | Should | L |
+| Zelf-configureerbare kolommen in het sollicitatie-overzicht (beheren + toevoegen) | Alleen de vaste, hardcoded kolommen bestaan nu; "toevoegen" betekent in de praktijk een uitbreidbaar datamodel, niet alleen een ander UI-laagje. Genoemd door Iska. **Concrete eerste wens** (meeting 3 dec): kolom "Beoordelen" toevoegen, zie ook categorie 6 (mail-trigger) | Should | L |
 | ~~Handmatig een sollicitatie toevoegen (knop in het beheerportaal)~~ ✅ | Afgerond: `/beheer/sollicitatie-toevoegen.html`, CV/motivatiebrief optioneel (in tegenstelling tot het publieke formulier) | Must | S |
+| Status "On hold" toevoegen | Nieuw, uit meeting Iska (3 dec). Nog in te vullen: waar in de volgorde (bordkolom of een losse status zoals afgewezen/ingetrokken?), en wat de impact is op de bewaartermijn-logica (die werkt nu op de 2 bestaande exit-statussen) | ? | ? |
+| Statusbolletje + aantal dagen openstaand, zichtbaar voor Iska én leidinggevende | Nieuw, uit meeting Iska (3 dec). Er bestaat al een soortgelijke "aging"-indicator (groen/oranje/rood) in het HR-bord (`beheer/sollicitaties.html`); dit zou een uitbreiding zijn naar het leidinggevende-scherm, specifiek bedoeld als signaal "hier moet je op reageren" | Should | M |
+| Bulk-beoordeling (meerdere sollicitaties tegelijk naar "Beoordelen" zetten) | Nieuw, uit meeting Iska (3 dec), genoemd als te onderzoeken bij de "Beoordelen"-kolom hierboven, nog geen concreet ontwerp | ? | ? |
 
 ## 2. Vacaturebeheer
 
@@ -61,11 +64,12 @@ te lezen zonder los in de data te duiken.
 
 | Feature | Wat ontbreekt nu | Prioriteit | Inschatting |
 |---|---|---|---|
-| Bevestigingsmail naar kandidaat na solliciteren | Kandidaat krijgt nu geen enkele bevestiging dat de sollicitatie is aangekomen | Must | S |
+| Bevestigingsmail naar kandidaat na solliciteren | Kandidaat krijgt nu geen enkele bevestiging dat de sollicitatie is aangekomen. **Aangescherpt door Iska** (meeting 3 dec): de mail moet verschillen afhankelijk van de status. Nog te verifiëren met Iska of dit de status van de *sollicitatie* betekent (nieuw/afgewezen/aangenomen, wat hier al werd aangenomen) of van de *vacature* zelf (open/gesloten) — dat is een andere, kleinere feature | Must | S |
 | Filteren/zoeken op de vacatures-pagina (afdeling, locatie, dienstverband) | `vacatures.html` toont alle vacatures onder elkaar, geen filter | Should | M |
 | ~~Toestemmingsvinkje bij het sollicitatieformulier (AVG)~~ ✅ | Afgerond: verplichte consent-checkbox, zowel op het publieke formulier als bij handmatig toevoegen door HR | Must | S |
 | Vacature delen (kopieer-link/social-knop) | Geen deelknop op de detailpagina | Could | S |
 | ~~E-mail- en telefoonnummer-validatie in het sollicitatieformulier~~ ✅ | Afgerond: internationaal telefoonformaat (optionele landcode + 7-15 cijfers), client- én server-side, in alle 6 talen | Must | S |
+| Landcode-dropdown bij het telefoonnummerveld | Nieuw, uit meeting Iska (3 dec). Nu een vrij tekstveld met een optionele "+" ervoor; een dropdown zou het makkelijker maken om het juiste land te kiezen, vooral relevant omdat dit formulier in meerdere landen gebruikt wordt | Should | S |
 | "Vergelijkbare vacatures" onderaan een detailpagina | Geen suggesties, kandidaat moet zelf terug naar het overzicht | Could | M |
 | Job-alert (e-mail bij nieuwe vacature in gekozen categorie) | Bestaat niet | Could | L |
 
@@ -78,6 +82,7 @@ te lezen zonder los in de data te duiken.
 | Exportformaat afgestemd op Looker Studio/Data Studio (vaste, brede CSV met alle kolommen) | De eventuele bulk-export (zie categorie 1) is nu nog niet ontworpen met een BI-tool als afnemer in gedachten | Could | S |
 | Conversieoverzicht: paginabezoek vacature → sollicitatie | Geen koppeling tussen sitebezoek en sollicitatie-uitkomst | Could | M |
 | LinkedIn-kliks naar een vacature meten | Genoemd door Iska. Dit is vermoedelijk al op te lossen met UTM-parameters op de LinkedIn-links + GA4, zonder sitewijziging, zodra bron-tracking (hierboven) staat. Geen apart bouwpunt, eerder een procesafspraak | Should | — |
+| Homepage/feed specifiek voor Iska | Nieuw, uit meeting Iska (3 dec): een eigen startscherm met een feed/overzicht, i.p.v. direct de vacature- of sollicitatietabel. Expliciet genoemd dat dit **eerst goed ontworpen moet worden**, geen snelle bouw. Nog volledig open: wat moet erin (nieuwe sollicitaties? statusbolletjes-overzicht? eigen KPI's?) | ? | L (ontwerp + bouw) |
 
 ## 5. Rollen & rechten
 
@@ -86,8 +91,21 @@ te lezen zonder los in de data te duiken.
 | ~~Onderscheid tussen rollen (bv. recruiter volledig vs. hiring manager alleen inzien/reageren op eigen afdeling)~~ ✅ | Afgerond: eigen rol "afdelingshoofd" via een 2e Entra-groep, server-side gescoped op de eigen afdeling(en) (fail closed), met een eigen `/afdelingshoofd`-scherm: inzien + reageren, geen statuswijziging. 2-richtingen chatlog met HR, los van HR's interne notities | ~~Must~~ | ~~L~~ |
 | Audit-log (wie wijzigde welke vacature/sollicitatie, wanneer) | Geen enkele wijzigingshistorie | Could | M |
 | Eigenaar/recruiter toewijzen aan een vacature | Geen "verantwoordelijke"-veld | Could | S |
+| Exportfunctie op dossierniveau weghalen bij leidinggevende | Nieuw, uit meeting Iska (3 dec). De "Exporteren"-knop (print-gebaseerd) staat nu ook in `afdelingshoofd/dossier.html`, bevestigd in de code; dit hoort daar niet thuis. Klein, eenduidig, kan direct gebouwd worden | Must | S |
+| Bericht kunnen pinnen in de HR↔leidinggevende-chat | Nieuw, uit meeting Iska (3 dec). Nog in te vullen: 1 gepind bericht per dossier of meerdere, en blijft een pin zichtbaar voor beide kanten of alleen voor wie 'm zette | ? | ? |
+| Voorbeeld-prompts/snelle-antwoorden voor de leidinggevende in de chat | Nieuw, uit meeting Iska (3 dec): een paar kant-en-klare reactiezinnen (bv. "Ziet er goed uit, graag uitnodigen" / "Past niet bij het team") zodat een leidinggevende niet elke keer zelf hoeft te typen. Nog in te vullen: vaste lijst, of per vacature/situatie aanpasbaar | Could | S |
+| Gebruiksvriendelijke weergave bij 20+ reacties op 1 vacature (i.p.v. een platte lijst) | Nieuw, uit meeting Iska (3 dec). **Hangt samen met een grotere, nog niet beantwoorde vraag**: moet een leidinggevende alle kandidaten voor zijn/haar afdeling zien, of alleen een voorselectie die Iska maakt? Dat raakt de kern van de huidige department-scoping (nu: alles binnen de afdeling, fail-closed). Iska wil hier eerst over sparren vóór dit uitgewerkt wordt — **niet bouwen voordat dat gesprek heeft plaatsgevonden** | ? | ? (eerst scherp krijgen, dan pas inschatten) |
 
 ## 6. Communicatie & notificaties
+
+**Let op, overkoepelend**: met de meeting van 3 dec erbij hangen er nu 4
+losse features (hieronder, plus de tag-in-chat-feature uit een eerdere
+ronde, nog steeds on hold) allemaal af van dezelfde, nog niet genomen
+beslissing: hóe stuurt dit systeem mail (Graph Mail.Send + een gedeelde
+HR-mailbox was de eerder verkende richting). Dat eerst vastzetten
+ontgrendelt in 1 keer de "Beoordelen"-mail-trigger, de 9-dagen-
+herinnering, de bevestigingsmail-verfijning én de tag-in-chat-feature,
+in plaats van het per feature opnieuw te bespreken.
 
 | Feature | Wat ontbreekt nu | Prioriteit | Inschatting |
 |---|---|---|---|
@@ -95,6 +113,8 @@ te lezen zonder los in de data te duiken.
 | Sjabloon-mail direct vanuit het portaal versturen bij statuswijziging (bv. afwijzing, uitnodiging) | Contact met kandidaten verloopt nu volledig los van het portaal (eigen mailbox) | Should | M |
 | Teams-notificatie bij nieuwe sollicitatie | Bestaat niet | Could | S |
 | Eigen, eenvoudiger reply-adres voor kandidaatcommunicatie | Genoemd door Iska, exacte wens nog onduidelijk: gaat dit om een vast antwoordadres i.p.v. een persoonlijke mailbox, of om iets anders? **Even uitvragen voor dit scherp genoeg is om in te schatten** | ? | ? |
+| Mail-trigger naar leidinggevende zodra een sollicitatie op "Beoordelen" wordt gezet | Nieuw, uit meeting Iska (3 dec), hoort bij de nieuwe "Beoordelen"-kolom (zie categorie 1). Hangt af van de Mail.Send-beslissing hierboven | Should | M |
+| Automatische herinneringsmail naar leidinggevende na 9 werkdagen zonder reactie | Nieuw, uit meeting Iska (3 dec). Hangt af van de Mail.Send-beslissing hierboven, plus een eigen vraag: telt "9 werkdagen" vanaf het indienen, of vanaf de laatste statuswijziging (zelfde patroon als de bestaande aging-logica)? En hoe wordt met feestdagen omgegaan? | Should | M |
 
 ## 7. Compliance (AVG/privacy)
 
@@ -115,6 +135,7 @@ PowerUs) aan hun kant toestaan, niet alleen van onze eigen bouwtijd.
 | LinkedIn-koppeling: sollicitanten automatisch in dit systeem krijgen | Bestaat niet. **Let op**: LinkedIn's publieke API's ondersteunen dit niet zomaar; het soort koppeling dat Iska bedoelt (binnenkomende sollicitaties) loopt normaliter via LinkedIn's Talent Solutions/"Apply Connect"-programma, wat een los commercieel partnerschap met LinkedIn is, geen kwestie van een API-key aanvragen. Eerst uitzoeken of OG daar toegang toe heeft/kan krijgen, vóór dit als bouwwerk wordt ingepland | Could | L (en mogelijk niet puur een bouwkwestie) |
 | Indeed- en PowerUs-koppeling: vacature daarheen, reacties terug | Bestaat niet. Zelfde soort afhankelijkheid als LinkedIn: moet uitgezocht worden of deze partijen een geschikte API/feed aanbieden (vaak wel haalbaarder dan LinkedIn, Indeed heeft een bekende XML-feed-aanpak voor vacatures) | Could | L |
 | ~~Terugvaloptie als een koppeling niet lukt: zelf sollicitaties toevoegen~~ ✅ | Afgerond, zie categorie 1 "Handmatig een sollicitatie toevoegen" | Must | S |
+| Export vanuit Iska/HR optimaliseren voor overdracht naar het onboarding-/personeelssysteem na aanname | Nieuw, uit meeting Iska (3 dec). Expliciet **"dit komt later"**, nog niet oppakken. Eerst navragen hoe het systeem van "Drieuwes" (naam/leverancier nog te verifiëren, ik ken de exacte schrijfwijze en wat het precies is niet) de data aangeleverd wil hebben, voordat dit wordt ingeschat | Won't (nu) | ? |
 
 ## Kort overzicht: wat is al goed geregeld
 
