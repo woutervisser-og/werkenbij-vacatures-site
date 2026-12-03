@@ -69,6 +69,7 @@
   <div class="weergave-toggle">
     <button type="button" class="weergave-knop" data-weergave="bord">Bord</button>
     <button type="button" class="weergave-knop" data-weergave="lijst">Lijst</button>
+    <button type="button" class="weergave-knop" data-weergave="on_hold">On hold</button>
     <button type="button" class="weergave-knop" data-weergave="afgewezen">Afgewezen</button>
     <button type="button" class="weergave-knop" data-weergave="archief">Archief</button>
   </div>
@@ -79,6 +80,20 @@
     <table class="beheer-tabel" id="lijst-tabel">
       <thead><tr id="lijst-tabel-kop"></tr></thead>
       <tbody id="lijst-tabel-body"></tbody>
+    </table>
+  </div>
+
+  <div id="on-hold-weergave" class="beheer-tabel-wrap" hidden>
+    <table class="beheer-tabel">
+      <thead>
+        <tr>
+          <th>Naam</th>
+          <th>Vacature</th>
+          <th>Op hold sinds</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="on-hold-tabel-body"></tbody>
     </table>
   </div>
 
@@ -128,6 +143,7 @@
     tweede_gesprek: "Tweede gesprek",
     aanbod: "Aanbod",
     aangenomen: "Aangenomen",
+    on_hold: "On hold",
     afgewezen: "Afgewezen",
     ingetrokken: "Ingetrokken door kandidaat"
   };
@@ -357,6 +373,7 @@
   function renderAlles() {
     document.getElementById("kanban-bord").hidden = huidigeWeergave !== "bord";
     document.getElementById("lijst-weergave").hidden = huidigeWeergave !== "lijst";
+    document.getElementById("on-hold-weergave").hidden = huidigeWeergave !== "on_hold";
     document.getElementById("afgewezen-weergave").hidden = huidigeWeergave !== "afgewezen";
     document.getElementById("archief-weergave").hidden = huidigeWeergave !== "archief";
 
@@ -371,6 +388,7 @@
 
     if (huidigeWeergave === "bord") renderBord();
     else if (huidigeWeergave === "lijst") renderLijst();
+    else if (huidigeWeergave === "on_hold") renderOnHold();
     else if (huidigeWeergave === "afgewezen") renderAfgewezen();
     else renderArchief();
   }
@@ -420,11 +438,23 @@
     return kolom;
   }
 
-  // 2 kleine knoppen i.p.v. een dropdown: direct naar 1 van de 2
-  // exit-statussen, elk met een eigen lijst (zie hieronder).
+  // 3 kleine knoppen i.p.v. een dropdown: direct naar On hold of 1 van de
+  // 2 exit-statussen, elk met een eigen lijst (zie hieronder).
   function maakKaartActies(id) {
     const wrap = document.createElement("div");
     wrap.className = "kaart-acties";
+
+    const onHoldKnop = document.createElement("button");
+    onHoldKnop.type = "button";
+    onHoldKnop.className = "kaart-actie-knop kaart-actie-knop-icoon";
+    onHoldKnop.title = "On hold zetten";
+    onHoldKnop.setAttribute("aria-label", "On hold zetten");
+    onHoldKnop.innerHTML = icoonSvg("pauze", 14);
+    onHoldKnop.addEventListener("click", event => {
+      event.stopPropagation();
+      wijzigStatus(id, "on_hold");
+    });
+    wrap.appendChild(onHoldKnop);
 
     const afwijzenKnop = document.createElement("button");
     afwijzenKnop.type = "button";
@@ -584,6 +614,20 @@
     rij.appendChild(archiefCel);
 
     return rij;
+  }
+
+  // ===== On hold-weergave =====
+  // Zelfde rij-opzet als Afgewezen/Archief (maakExitRij): geen aparte
+  // bordkolom, wel bereikbaar vanuit elke fase en met een eigen lijst.
+  // Anders dan afgewezen/ingetrokken is dit geen exit-status: niet
+  // onderhevig aan de AVG-bewaartermijn, en de status-dropdown in de rij
+  // laat gewoon weer terug naar een actieve fase gaan.
+  function renderOnHold() {
+    const body = document.getElementById("on-hold-tabel-body");
+    body.innerHTML = "";
+    sollicitatiesMetStatus("on_hold")
+      .sort((a, b) => (laatsteWijzigingTijdstip(b) || "").localeCompare(laatsteWijzigingTijdstip(a) || ""))
+      .forEach(sollicitatie => body.appendChild(maakExitRij(sollicitatie)));
   }
 
   // ===== Afgewezen- en archief-weergave =====

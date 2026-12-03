@@ -118,6 +118,7 @@
 <script src="/beheer/beheer-auth.js"></script>
 <script>
   const BORD_FASES = ["nieuw", "screening", "eerste_gesprek", "tweede_gesprek", "aanbod", "aangenomen"];
+  const ON_HOLD_STATUS = "on_hold";
   const EXIT_STATUSSEN = ["afgewezen", "ingetrokken"];
   const FASE_LABELS = {
     nieuw: "Nieuw",
@@ -126,6 +127,7 @@
     tweede_gesprek: "Tweede gesprek",
     aanbod: "Aanbod",
     aangenomen: "Aangenomen",
+    on_hold: "On hold",
     afgewezen: "Afgewezen",
     ingetrokken: "Ingetrokken door kandidaat"
   };
@@ -281,10 +283,11 @@
       bijlagenWrap.appendChild(briefLink);
     }
 
-    // 1 dropdown, 2 duidelijk gescheiden groepen (optgroup): "Fase" voor de
-    // normale voortgang, "Archief" voor de 2 exit-statussen. Eerst stond
-    // dit in 2 losse dropdowns die allebei naar afgewezen/ingetrokken
-    // konden zetten — zelfde actie, 2 plekken, verwarrend.
+    // 1 dropdown, 3 duidelijk gescheiden groepen (optgroup): "Fase" voor de
+    // normale voortgang, "Pauze" voor on hold, "Archief" voor de 2 exit-
+    // statussen. Eerst stond dit in 2 losse dropdowns die allebei naar
+    // afgewezen/ingetrokken konden zetten — zelfde actie, 2 plekken,
+    // verwarrend.
     const statusSelect = document.getElementById("status-select");
     statusSelect.innerHTML = "";
 
@@ -298,6 +301,15 @@
       faseGroep.appendChild(optie);
     });
     statusSelect.appendChild(faseGroep);
+
+    const pauzeGroep = document.createElement("optgroup");
+    pauzeGroep.label = "Pauze";
+    const onHoldOptie = document.createElement("option");
+    onHoldOptie.value = ON_HOLD_STATUS;
+    onHoldOptie.textContent = FASE_LABELS[ON_HOLD_STATUS];
+    if (sollicitatie.status === ON_HOLD_STATUS) onHoldOptie.selected = true;
+    pauzeGroep.appendChild(onHoldOptie);
+    statusSelect.appendChild(pauzeGroep);
 
     const archiefGroep = document.createElement("optgroup");
     archiefGroep.label = "Archief";
