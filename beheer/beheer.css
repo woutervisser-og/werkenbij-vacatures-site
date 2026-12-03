@@ -656,18 +656,46 @@ fieldset.header-keuze legend { font-size: 13.5px; font-weight: 700; color: #4a4a
    scherm van beide partijen meteen laat zien wie wat zei, ook al tonen
    beide schermen (/beheer en /afdelingshoofd) dezelfde data. */
 .chat-log { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
-.chat-leeg { color: #767672; font-size: 14px; }
-.chat-bericht { max-width: 85%; padding: 10px 14px; border-radius: 10px; font-size: 14px; line-height: 1.5; }
+.chat-leeg {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: #9a9a96;
+  font-size: 13.5px;
+  text-align: center;
+  padding: 22px 10px;
+}
+.chat-leeg .icoon { margin-right: 0; opacity: 0.6; }
+.chat-leeg p { margin: 0; }
+.chat-bericht {
+  max-width: 85%;
+  padding: 10px 14px;
+  border-radius: 15px;
+  font-size: 14px;
+  line-height: 1.5;
+  animation: chat-bericht-verschijnt 0.2s ease-out;
+}
 .chat-bericht p { margin: 0; white-space: pre-wrap; }
 .chat-bericht-meta { display: block; font-size: 11.5px; color: #767672; margin-top: 6px; }
 .chat-bericht-afdelingshoofd { background: #E8F4EA; border: 1px solid rgba(19, 165, 56, 0.25); }
 
+@keyframes chat-bericht-verschijnt {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-bericht { animation: none; }
+}
+
 /* Uitlijning staat los van de kleur: welke kant een bericht op staat
    hangt af van wie er kijkt (eigen berichten rechts, net als WhatsApp
    en deze Claude-chat), niet van de rol. Elk scherm bepaalt zelf welke
-   rol voor hem "eigen" is bij het opbouwen van de berichten. */
-.chat-bericht-eigen { align-self: flex-end; }
-.chat-bericht-ander { align-self: flex-start; }
+   rol voor hem "eigen" is bij het opbouwen van de berichten. Een iets
+   scherpere hoek aan de "staart"-kant geeft het de vorm van een echte
+   spreekbel i.p.v. een rechthoek met afgeronde hoeken. */
+.chat-bericht-eigen { align-self: flex-end; border-bottom-right-radius: 4px; }
+.chat-bericht-ander { align-self: flex-start; border-bottom-left-radius: 4px; }
 
 /* Pinnen: maximaal 2 tegelijk (server-side afgedwongen), zichtbaar voor
    beide kanten. De meta-rij wordt een flex-rij zodat het pin-icoontje
@@ -683,8 +711,9 @@ fieldset.header-keuze legend { font-size: 13.5px; font-weight: 700; color: #4a4a
   color: #a8a8a4;
   cursor: pointer;
   display: flex;
+  transition: color 0.15s ease, transform 0.1s ease;
 }
-.chat-pin-knop:hover { color: var(--og-orange-dark); }
+.chat-pin-knop:hover { color: var(--og-orange-dark); transform: scale(1.15); }
 .chat-pin-knop-actief { color: var(--og-orange); }
 .chat-pin-knop .icoon { margin: 0; }
 
@@ -701,15 +730,17 @@ fieldset.header-keuze legend { font-size: 13.5px; font-weight: 700; color: #4a4a
   border: 1px solid rgba(241, 135, 0, 0.3);
   border-radius: 8px;
   font-size: 13.5px;
+  animation: chat-bericht-verschijnt 0.2s ease-out;
 }
-.chat-gepind-item .icoon { color: var(--og-orange-dark); margin-top: 1px; }
+.chat-gepind-item .icoon { color: var(--og-orange-dark); margin-top: 1px; transform: rotate(-25deg); }
 .chat-gepind-item span { flex: 1 1 auto; min-width: 0; }
 .chat-gepind-losmaken { flex-shrink: 0; border: none; background: none; padding: 2px; color: #a8a8a4; cursor: pointer; display: flex; }
 .chat-gepind-losmaken:hover { color: var(--og-orange-dark); }
 .chat-gepind-losmaken .icoon { margin: 0; }
 
-/* Voorbeeld-prompts (leidinggevende-scherm): klikken vult het tekstveld,
-   verstuurt niet automatisch. */
+/* Voorbeeld-prompts (leidinggevende-scherm): hoveren toont alvast een
+   voorbeeld in het tekstveld, klikken maakt het definitief. Verstuurt
+   nooit automatisch. */
 .chat-snelantwoorden { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .chat-snelantwoord-knop {
   border: 1px solid #d8d8d4;
@@ -718,8 +749,16 @@ fieldset.header-keuze legend { font-size: 13.5px; font-weight: 700; color: #4a4a
   padding: 5px 12px;
   font-size: 12.5px;
   cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
 }
-.chat-snelantwoord-knop:hover { border-color: var(--og-orange-light); color: var(--og-orange-dark); }
+.chat-snelantwoord-knop:hover {
+  border-color: var(--og-orange-light);
+  color: var(--og-orange-dark);
+  background: #FFF8EF;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 6px rgba(241, 135, 0, 0.15);
+}
+.chat-snelantwoord-knop:active { transform: translateY(0); box-shadow: none; }
 
 /* Chat-composer: smalle, afgeronde invoerbalk + rond verzend-icoon
    ernaast, i.p.v. een los grote textarea met een knop eronder. */
@@ -737,8 +776,10 @@ fieldset.header-keuze legend { font-size: 13.5px; font-weight: 700; color: #4a4a
   font-size: 14px;
   line-height: 1.4;
   background: var(--og-white);
+  box-shadow: 0 1px 2px rgba(14, 20, 17, 0.05);
+  transition: box-shadow 0.15s ease;
 }
-.chat-composer-veld:focus { outline: 2px solid var(--og-orange-light); outline-offset: -1px; }
+.chat-composer-veld:focus { outline: 2px solid var(--og-orange-light); outline-offset: -1px; box-shadow: 0 2px 8px rgba(241, 135, 0, 0.15); }
 .chat-composer-verzend {
   flex-shrink: 0;
   width: 38px;
@@ -751,8 +792,10 @@ fieldset.header-keuze legend { font-size: 13.5px; font-weight: 700; color: #4a4a
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
 }
-.chat-composer-verzend:hover { background: var(--og-orange-dark); }
+.chat-composer-verzend:hover:not(:disabled) { background: var(--og-orange-dark); transform: scale(1.06); }
+.chat-composer-verzend:active:not(:disabled) { transform: scale(0.94); }
 .chat-composer-verzend:disabled { opacity: 0.5; cursor: default; }
 .chat-composer-verzend .icoon { margin: 0; }
 
