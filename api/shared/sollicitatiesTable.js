@@ -126,6 +126,31 @@ function metNieuweReactie(entity, { tekst, auteur, rol }) {
   return JSON.stringify(nieuweReacties);
 }
 
+// Maximaal 2 tegelijk gepinde berichten per chatlog (HR en afdelingshoofd
+// kunnen allebei pinnen/unpinnen, zichtbaar voor beide kanten — het is 1
+// gedeelde lijst, geen aparte pin-status per rol). "index" is de positie
+// in de reacties-array; die ligt vast zodra een reactie is toegevoegd
+// (reacties worden nooit verwijderd of herordend), dus een losse id per
+// reactie is niet nodig.
+function metGewijzigdePin(entity, { index, gepind }) {
+  const reacties = JSON.parse(entity.reactiesJson || "[]");
+  if (!Number.isInteger(index) || index < 0 || index >= reacties.length) {
+    const fout = new Error("Reactie niet gevonden");
+    fout.code = "REACTIE_NIET_GEVONDEN";
+    throw fout;
+  }
+  if (gepind && !reacties[index].gepind) {
+    const aantalGepind = reacties.filter(r => r.gepind).length;
+    if (aantalGepind >= 2) {
+      const fout = new Error("Maximaal 2 berichten tegelijk te pinnen, unpin er eerst één");
+      fout.code = "MAX_GEPIND";
+      throw fout;
+    }
+  }
+  reacties[index] = { ...reacties[index], gepind: !!gepind };
+  return JSON.stringify(reacties);
+}
+
 function toSollicitatieDto(entity) {
   return {
     id: entity.rowKey,
@@ -186,5 +211,6 @@ module.exports = {
   toSollicitatieDtoVoorAfdelingshoofd,
   metNieuweStatusHistory,
   metNieuweReactie,
+  metGewijzigdePin,
   laatsteWijzigingTijdstip
 };
