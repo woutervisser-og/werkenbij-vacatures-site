@@ -8,25 +8,17 @@ const TABLE_NAME = "Sollicitaties";
 const PARTITION_KEY = "sollicitatie";
 
 // Fases in vaste volgorde (het sollicitatieproces zoals dat in het
-// beheerportaal doorlopen wordt), plus 2 exit-statussen die vanuit elke
-// fase bereikbaar zijn (geen vaste "volgende stap" in de lijn).
-const ALLOWED_STATUSSEN = [
-  "nieuw",
-  "screening",
-  "eerste_gesprek",
-  "tweede_gesprek",
-  "aanbod",
-  "aangenomen",
-  "afgewezen",
-  "ingetrokken"
-];
-
-// De 6 fases die het kanban-bord als kolom toont, in vaste volgorde. De
-// 2 exit-statussen (laatste 2 van ALLOWED_STATUSSEN) zijn bewust geen
-// bordkolom: die zijn een actie vanuit elke fase, geen vaste volgende
-// stap in de lijn (zie beheer/sollicitaties.html).
-const BORD_FASES = ALLOWED_STATUSSEN.slice(0, 6);
-const EXIT_STATUSSEN = ALLOWED_STATUSSEN.slice(6);
+// beheerportaal doorlopen wordt), plus "on_hold" en de 2 exit-statussen,
+// allemaal vanuit elke fase bereikbaar (geen vaste "volgende stap" in de
+// lijn). Expliciet opgebouwd i.p.v. met .slice(), zodat de indeling niet
+// van de array-volgorde afhangt.
+const BORD_FASES = ["nieuw", "screening", "eerste_gesprek", "tweede_gesprek", "aanbod", "aangenomen"];
+// Bewust GEEN exit-status: een sollicitatie "on hold" is niet afgerond,
+// kan altijd terug de actieve lijn in, en valt dus niet onder de AVG-
+// bewaartermijn hieronder (die alleen EXIT_STATUSSEN raakt).
+const ON_HOLD_STATUS = "on_hold";
+const EXIT_STATUSSEN = ["afgewezen", "ingetrokken"];
+const ALLOWED_STATUSSEN = [...BORD_FASES, ON_HOLD_STATUS, ...EXIT_STATUSSEN];
 
 // AVG-bewaartermijn: hoe lang een afgewezen/ingetrokken sollicitatie (incl.
 // CV/motivatiebrief) bewaard blijft na de laatste statuswijziging, voordat
@@ -185,6 +177,7 @@ module.exports = {
   PARTITION_KEY,
   ALLOWED_STATUSSEN,
   BORD_FASES,
+  ON_HOLD_STATUS,
   EXIT_STATUSSEN,
   BEWAARTERMIJN_DAGEN,
   getSollicitatiesTableClient,
