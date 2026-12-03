@@ -7,11 +7,11 @@ const path = require("path");
 // aan wat CvUpload valideert.
 const { genereerUploadToken } = require("../../api/shared/uploadToken");
 
-// De live site zelf, ipv rechtstreeks SharePoint/Graph API. Wordt in
-// GitHub Actions gezet vanuit de repository variable SITE_URL (zodat een
-// toekomstig custom domain een instelling is, geen code-wijziging). Kan
-// lokaal ook overschreven worden (bijvoorbeeld tijdens testen tegen een
-// lokale server) via de omgevingsvariabele VACATURES_API_URL.
+// De live site zelf. Wordt in GitHub Actions gezet vanuit de repository
+// variable SITE_URL (zodat een toekomstig custom domain een instelling is,
+// geen code-wijziging). Kan lokaal ook overschreven worden (bijvoorbeeld
+// tijdens testen tegen een lokale server) via de omgevingsvariabele
+// VACATURES_API_URL.
 //
 // Verdraagt een SITE_URL zonder "https://" ervoor (een licht foutieve
 // waarde in de repository variable is anders lastig te debuggen).
