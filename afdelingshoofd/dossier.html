@@ -144,21 +144,46 @@
     }
   });
 
-  // Klikken vult het tekstveld (niet meteen versturen), zodat je 'm nog
-  // kunt aanpassen voordat je 'm plaatst.
+  // Hoveren toont alvast een voorbeeld in het tekstveld (zonder te
+  // versturen); beweeg je weg zonder te klikken, dan komt je eigen concept
+  // terug. Klikken (of met het toetsenbord bevestigen) maakt de tekst
+  // definitief, zodat je 'm nog kunt aanpassen voordat je 'm plaatst.
+  function vulSnelantwoordVeld(tekst) {
+    reactieTekstVeld.value = tekst;
+    reactieTekstVeld.dispatchEvent(new Event("input"));
+  }
+
   (function renderSnelantwoorden() {
     const container = document.getElementById("snelantwoorden");
+    let conceptVoorHover = null;
+
     SNELANTWOORDEN.forEach(antwoord => {
       const knop = document.createElement("button");
       knop.type = "button";
       knop.className = "chat-snelantwoord-knop";
       knop.textContent = antwoord.label;
       knop.title = antwoord.tekst;
-      knop.addEventListener("click", () => {
-        reactieTekstVeld.value = antwoord.tekst;
-        reactieTekstVeld.dispatchEvent(new Event("input"));
+
+      const toonVoorbeeld = () => {
+        conceptVoorHover = reactieTekstVeld.value;
+        vulSnelantwoordVeld(antwoord.tekst);
+      };
+      const herstelVoorbeeld = () => {
+        if (conceptVoorHover !== null) vulSnelantwoordVeld(conceptVoorHover);
+        conceptVoorHover = null;
+      };
+      const bevestig = () => {
+        vulSnelantwoordVeld(antwoord.tekst);
+        conceptVoorHover = reactieTekstVeld.value;
         reactieTekstVeld.focus();
-      });
+      };
+
+      knop.addEventListener("mouseenter", toonVoorbeeld);
+      knop.addEventListener("mouseleave", herstelVoorbeeld);
+      knop.addEventListener("focus", toonVoorbeeld);
+      knop.addEventListener("blur", herstelVoorbeeld);
+      knop.addEventListener("click", bevestig);
+
       container.appendChild(knop);
     });
   })();
@@ -248,7 +273,7 @@
     const container = document.getElementById("reacties-lijst");
     container.innerHTML = "";
     if (reacties.length === 0) {
-      container.innerHTML = `<p class="chat-leeg">Nog geen gesprek, plaats hieronder de eerste reactie.</p>`;
+      container.innerHTML = `<div class="chat-leeg">${icoonSvg("gesprek", 26)}<p>Nog geen gesprek, plaats hieronder de eerste reactie.</p></div>`;
       return;
     }
     reacties.forEach((reactie, index) => {
