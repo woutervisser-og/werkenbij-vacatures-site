@@ -4,15 +4,6 @@ Dit document legt de volledig uitgewerkte richting vast, na een uitgebreide
 brainstorm. Bedoeld om als instructie aan Claude Code te geven, of als
 CLAUDE.md-aanvulling.
 
-## Waarom deze overstap
-
-We stappen over van SharePoint (als vacature-databron) naar een volledig
-zelfgebouwd HR-portaal, om 2 concrete problemen op te lossen:
-1. SharePoint staat geen extern delen van afbeeldingen toe, HR kon dus geen
-   headerafbeeldingen zelfstandig instellen.
-2. De Graph API / App Registration / admin consent flow is omslachtig en
-   kwetsbaar voor fouten (meermaals ondervonden tijdens de SharePoint-fase).
-
 ## De 6 technische bouwstenen
 
 1. **GitHub**: code-opslag en versiebeheer (ongewijzigd).
@@ -23,14 +14,12 @@ zelfgebouwd HR-portaal, om 2 concrete problemen op te lossen:
    Outlook/Teams.
 4. **Azure Functions**: de logica-laag, CRUD voor vacatures en sollicitaties,
    plus een Timer-triggered Function voor automatisch publiceren/sluiten.
-5. **Azure Table Storage**: vacatures en sollicitaties als data (vervangt de
-   SharePoint Lijst volledig).
-6. **Azure Blob Storage**: foto's, video-links en CV's (vervangt SharePoint
-   documentbibliotheken).
+5. **Azure Table Storage**: vacatures en sollicitaties als data.
+6. **Azure Blob Storage**: foto's, video-links en CV's.
 
-Het bestaande `scripts/generate-vacatures` build-script blijft bestaan, maar
-haalt data straks op bij de eigen `GetVacatures` Function in plaats van bij
-SharePoint/Graph API. De JSON-LD/SEO-opzet blijft ongewijzigd.
+Het bestaande `scripts/generate-vacatures` build-script blijft bestaan, en
+haalt data op bij de eigen `GetVacatures` Function. De JSON-LD/SEO-opzet
+blijft ongewijzigd.
 
 ## Content-status per vacature
 
