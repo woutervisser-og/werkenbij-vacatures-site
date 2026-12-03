@@ -669,6 +669,58 @@ fieldset.header-keuze legend { font-size: 13.5px; font-weight: 700; color: #4a4a
 .chat-bericht-eigen { align-self: flex-end; }
 .chat-bericht-ander { align-self: flex-start; }
 
+/* Pinnen: maximaal 2 tegelijk (server-side afgedwongen), zichtbaar voor
+   beide kanten. De meta-rij wordt een flex-rij zodat het pin-icoontje
+   er los van de tijdstip-tekst naast kan staan. */
+.chat-bericht-onderrij { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
+.chat-bericht-onderrij .chat-bericht-meta { margin-top: 0; }
+.chat-bericht-gepind { box-shadow: 0 0 0 1.5px var(--og-orange); }
+.chat-pin-knop {
+  flex-shrink: 0;
+  border: none;
+  background: none;
+  padding: 2px;
+  color: #a8a8a4;
+  cursor: pointer;
+  display: flex;
+}
+.chat-pin-knop:hover { color: var(--og-orange-dark); }
+.chat-pin-knop-actief { color: var(--og-orange); }
+.chat-pin-knop .icoon { margin: 0; }
+
+/* Gepinde berichten: eigen paneeltje boven de chat-log, zodat je niet
+   door een lang gesprek hoeft te scrollen om het belangrijkste terug te
+   vinden (zie ook de "20+ reacties"-vraag in FEATURES-BACKLOG.md). */
+.chat-gepind { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+.chat-gepind-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  background: #FFF4E3;
+  border: 1px solid rgba(241, 135, 0, 0.3);
+  border-radius: 8px;
+  font-size: 13.5px;
+}
+.chat-gepind-item .icoon { color: var(--og-orange-dark); margin-top: 1px; }
+.chat-gepind-item span { flex: 1 1 auto; min-width: 0; }
+.chat-gepind-losmaken { flex-shrink: 0; border: none; background: none; padding: 2px; color: #a8a8a4; cursor: pointer; display: flex; }
+.chat-gepind-losmaken:hover { color: var(--og-orange-dark); }
+.chat-gepind-losmaken .icoon { margin: 0; }
+
+/* Voorbeeld-prompts (leidinggevende-scherm): klikken vult het tekstveld,
+   verstuurt niet automatisch. */
+.chat-snelantwoorden { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.chat-snelantwoord-knop {
+  border: 1px solid #d8d8d4;
+  background: var(--og-white);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.chat-snelantwoord-knop:hover { border-color: var(--og-orange-light); color: var(--og-orange-dark); }
+
 /* Chat-composer: smalle, afgeronde invoerbalk + rond verzend-icoon
    ernaast, i.p.v. een los grote textarea met een knop eronder. */
 .chat-composer { display: flex; align-items: flex-end; gap: 8px; margin-top: 12px; max-width: 480px; }
@@ -722,8 +774,8 @@ fieldset.header-keuze legend { font-size: 13.5px; font-weight: 700; color: #4a4a
 /* Kandidaatdossier exporteren: de browser-printfunctie ("Opslaan als
    PDF") met een eigen printstijl, i.p.v. een losse PDF-library.
    .print-only is normaal verborgen en verschijnt alleen in de
-   afdruk-preview (zie exporteer-knop in sollicitatie-dossier.html/
-   afdelingshoofd/dossier.html). */
+   afdruk-preview (zie exporteer-knop in beheer/sollicitatie-dossier.html;
+   dit bestaat bewust niet in afdelingshoofd/dossier.html). */
 .print-only, .print-only-kop { display: none; }
 
 @media print {
