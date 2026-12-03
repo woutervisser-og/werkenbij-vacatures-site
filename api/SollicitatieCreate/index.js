@@ -1,6 +1,32 @@
 const { randomUUID } = require("crypto");
 const { getVacaturesTableClient, PARTITION_KEY: VACATURE_PARTITION_KEY } = require("../shared/vacaturesTable");
 const { getSollicitatiesTableClient, toEntity, toSollicitatieDto } = require("../shared/sollicitatiesTable");
+const { verstuurMail } = require("../shared/mail");
+
+// Voornaam/vacatureTitel zijn vrije tekst (voornaam zelfs rechtstreeks
+// kandidaat-input, nergens anders gesanitized); dit gaat in een HTML-
+// e-mailbody, dus escapen voordat het erin komt.
+function escapeHtml(tekst) {
+  return String(tekst || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+// TODO (placeholder, Wouter levert de echte tekst later aan): simpele,
+// niet-gelokaliseerde bevestiging dat de sollicitatie is binnengekomen.
+// Geen statusafhankelijke varianten voor nu, zie FEATURES-BACKLOG.md
+// categorie 3.
+function bevestigingsmailInhoud({ voornaam, vacatureTitel }) {
+  return {
+    onderwerp: "Je sollicitatie is ontvangen",
+    inhoudHtml: `<p>Beste ${escapeHtml(voornaam)},</p>
+<p>Bedankt voor je sollicitatie voor de vacature "${escapeHtml(vacatureTitel)}" bij OG Clean Fuels. We hebben je sollicitatie goed ontvangen en nemen op korte termijn contact met je op.</p>
+<p>Met vriendelijke groet,<br>Team Recruitment, OG Clean Fuels</p>`
+  };
+}
 
 // Sluit ook <>"' uit (niet alleen whitespace/@): dit veld wordt later in
 // /beheer getoond, dus e-mailadressen met HTML-opmaaktekens horen sowieso
@@ -93,6 +119,14 @@ module.exports = async function (context, req) {
 
     const sollicitatiesTableClient = await getSollicitatiesTableClient();
     await sollicitatiesTableClient.createEntity(entity);
+
+    // Bevestigingsmail is een service aan de kandidaat, geen vereiste voor
+    // de sollicitatie zelf: verstuurMail() faalt zelf altijd stil (zie
+    // shared/mail.js), dus dit kan de 201 hieronder nooit in de weg zitten.
+    await verstuurMail(context, {
+      aan: input.email,
+      ...bevestigingsmailInhoud({ voornaam: input.voornaam, vacatureTitel })
+    });
 
     context.res = {
       status: 201,

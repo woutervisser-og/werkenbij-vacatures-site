@@ -1,11 +1,9 @@
 const fetch = require("node-fetch");
 const { heeftAfdelingskoppeling } = require("../shared/afdelingshoofdenTable");
+const { haalGraphToken } = require("../shared/graphToken");
 
-// Deze waarden komen NIET hier in de code, maar staan als Application
-// Settings in de Azure Static Web App (Configuratie).
-const TENANT_ID = process.env.HR_TENANT_ID;
-const CLIENT_ID = process.env.HR_CLIENT_ID;
-const CLIENT_SECRET = process.env.HR_CLIENT_SECRET;
+// Deze waarde komt NIET hier in de code, maar staat als Application
+// Setting in de Azure Static Web App (Configuratie).
 const HR_GROUP_ID = process.env.HR_GROUP_ID;
 
 const HR_ROLE = "hrbeheer";
@@ -75,27 +73,8 @@ module.exports = async function (context, req) {
   }
 
   try {
-    const tokenResponse = await fetch(
-      `https://login.microsoftonline.com/${TENANT_ID}/oauth2/v2.0/token`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({
-          client_id: CLIENT_ID,
-          client_secret: CLIENT_SECRET,
-          scope: "https://graph.microsoft.com/.default",
-          grant_type: "client_credentials"
-        })
-      }
-    );
-    const tokenData = await tokenResponse.json();
-
-    if (!tokenData.access_token) {
-      context.log.error("Kon geen Graph-token ophalen voor rollen-check", {
-        status: tokenResponse.status,
-        tokenData
-      });
-    } else if (await isLidVanGroep(context, tokenData.access_token, HR_GROUP_ID, userId)) {
+    const token = await haalGraphToken(context, "rollen-check");
+    if (token && (await isLidVanGroep(context, token, HR_GROUP_ID, userId))) {
       roles.push(HR_ROLE);
     }
   } catch (error) {
