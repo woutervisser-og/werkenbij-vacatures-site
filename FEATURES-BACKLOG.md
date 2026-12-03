@@ -64,7 +64,7 @@ te lezen zonder los in de data te duiken.
 
 | Feature | Wat ontbreekt nu | Prioriteit | Inschatting |
 |---|---|---|---|
-| Bevestigingsmail naar kandidaat na solliciteren | Kandidaat krijgt nu geen enkele bevestiging dat de sollicitatie is aangekomen. **Aangescherpt door Iska** (meeting 3 dec): de mail moet verschillen afhankelijk van de status. Nog te verifiëren met Iska of dit de status van de *sollicitatie* betekent (nieuw/afgewezen/aangenomen, wat hier al werd aangenomen) of van de *vacature* zelf (open/gesloten) — dat is een andere, kleinere feature | Must | S |
+| Bevestigingsmail naar kandidaat na solliciteren | Kandidaat krijgt nu geen enkele bevestiging dat de sollicitatie is aangekomen. **Scope vastgesteld (3 dec)**: voor nu 1 generieke mail bij het indienen zelf ("je sollicitatie is binnengekomen, we nemen contact op"), geen statusafhankelijke varianten. Afzender `recruitment@ogcleanfuels.com` (zie categorie 6 voor de mail-infrastructuur). De daadwerkelijke tekst levert Wouter later aan, tot die tijd een placeholder-tekst | Must | S |
 | Filteren/zoeken op de vacatures-pagina (afdeling, locatie, dienstverband) | `vacatures.html` toont alle vacatures onder elkaar, geen filter | Should | M |
 | ~~Toestemmingsvinkje bij het sollicitatieformulier (AVG)~~ ✅ | Afgerond: verplichte consent-checkbox, zowel op het publieke formulier als bij handmatig toevoegen door HR | Must | S |
 | Vacature delen (kopieer-link/social-knop) | Geen deelknop op de detailpagina | Could | S |
@@ -98,14 +98,29 @@ te lezen zonder los in de data te duiken.
 
 ## 6. Communicatie & notificaties
 
-**Let op, overkoepelend**: met de meeting van 3 dec erbij hangen er nu 4
-losse features (hieronder, plus de tag-in-chat-feature uit een eerdere
-ronde, nog steeds on hold) allemaal af van dezelfde, nog niet genomen
-beslissing: hóe stuurt dit systeem mail (Graph Mail.Send + een gedeelde
-HR-mailbox was de eerder verkende richting). Dat eerst vastzetten
-ontgrendelt in 1 keer de "Beoordelen"-mail-trigger, de 9-dagen-
-herinnering, de bevestigingsmail-verfijning én de tag-in-chat-feature,
-in plaats van het per feature opnieuw te bespreken.
+**Mail-infrastructuur, besloten (3 dec)**: verzenden via Microsoft Graph
+Mail.Send, als afzender `recruitment@ogcleanfuels.com`. Dit wordt een
+gedeelde mailbox (niet Iska's persoonlijke postvak): eigen postvak-
+geschiedenis, met een forward (+ bewaren van een kopie) naar Iska's
+eigen mailbox, zodat alleen de forward hoeft te veranderen als de
+contactpersoon ooit wisselt. Dit ontgrendelt in 1 keer de "Beoordelen"-
+mail-trigger, de 9-dagen-herinnering, de bevestigingsmail hieronder, én
+de tag-in-chat-feature uit een eerdere ronde (nog steeds on hold).
+
+**Nog te doen, buiten de code om** (niet iets wat ik zelf kan uitvoeren):
+1. De gedeelde mailbox `recruitment@ogcleanfuels.com` aanmaken in de
+   Microsoft 365 admin center (Teams & groups → Shared mailboxes).
+2. Iska "Full Access" geven op die mailbox, plus een forwarding-regel
+   (forward + kopie bewaren) naar haar eigen postvak instellen (Exchange
+   admin center → Mailboxes → recruitment@ → Mail flow settings).
+3. In de bestaande Entra App Registration (dezelfde als voor `hrbeheer`,
+   zie `HR_CLIENT_ID`) de Graph-permissie `Mail.Send` (Application
+   permission) toevoegen + admin consent geven.
+4. Aanbevolen, uit beveiligingsoogpunt: die `Mail.Send`-permissie met een
+   Exchange Online Application Access Policy beperken tot alléén
+   `recruitment@ogcleanfuels.com`, anders kan de app namens elke mailbox
+   in de tenant mail versturen. Ik kan de exacte PowerShell-commando's
+   hiervoor aanleveren zodra dit opgepakt wordt.
 
 | Feature | Wat ontbreekt nu | Prioriteit | Inschatting |
 |---|---|---|---|
