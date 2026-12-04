@@ -108,19 +108,28 @@ mail-trigger, de 9-dagen-herinnering, de bevestigingsmail hieronder, én
 de tag-in-chat-feature uit een eerdere ronde (nog steeds on hold).
 
 **Nog te doen, buiten de code om** (niet iets wat ik zelf kan uitvoeren):
-1. De gedeelde mailbox `recruitment@ogcleanfuels.com` aanmaken in de
-   Microsoft 365 admin center (Teams & groups → Shared mailboxes).
+1. ~~De gedeelde mailbox `recruitment@ogcleanfuels.com` aanmaken~~ ✅ Afgerond door IT-partner (4 dec).
 2. Iska "Full Access" geven op die mailbox, plus een forwarding-regel
    (forward + kopie bewaren) naar haar eigen postvak instellen (Exchange
-   admin center → Mailboxes → recruitment@ → Mail flow settings).
-3. In de bestaande Entra App Registration (dezelfde als voor `hrbeheer`,
-   zie `HR_CLIENT_ID`) de Graph-permissie `Mail.Send` (Application
-   permission) toevoegen + admin consent geven.
-4. Aanbevolen, uit beveiligingsoogpunt: die `Mail.Send`-permissie met een
-   Exchange Online Application Access Policy beperken tot alléén
-   `recruitment@ogcleanfuels.com`, anders kan de app namens elke mailbox
-   in de tenant mail versturen. Ik kan de exacte PowerShell-commando's
-   hiervoor aanleveren zodra dit opgepakt wordt.
+   admin center → Mailboxes → recruitment@ → Mail flow settings). Nog
+   niet bevestigd of dit al is gedaan.
+3. ~~`Mail.Send`-permissie toevoegen + admin consent~~ ✅ Afgerond door
+   IT-partner (4 dec). **Let op, door IT-partner zelf gemeld**: deze
+   permissie staat nu tenant-breed, de app mag hiermee namens elke
+   mailbox mail versturen totdat stap 4 is uitgevoerd.
+4. **In uitvoering**: die `Mail.Send`-permissie beperken tot alléén
+   `recruitment@ogcleanfuels.com`. **Besloten (4 dec)**: via "RBAC for
+   Applications" (`New-ManagementScope` + `New-ManagementRoleAssignment`),
+   niet via de oudere "Application Access Policy"
+   (`New-ApplicationAccessPolicy`) — die laatste is door Microsoft zelf
+   als legacy gemarkeerd en wordt uitgefaseerd. Bewust gekozen met het
+   oog op meer vergelijkbare mechanismen in de toekomst (meerdere
+   apps/mailboxen). Exacte PowerShell-commando's zijn aangeleverd aan
+   Wouter (4 dec), nog uit te voeren door de IT-partner.
+5. Zodra stap 4 bevestigd is: Azure Application Setting `MAIL_AFZENDER`
+   zetten op `recruitment@ogcleanfuels.com` (Static Web App →
+   Configuratie). Pas dan wordt `verstuurMail()` in de code daadwerkelijk
+   actief (tot die tijd faalt hij stil, zie `api/shared/mail.js`).
 
 | Feature | Wat ontbreekt nu | Prioriteit | Inschatting |
 |---|---|---|---|
