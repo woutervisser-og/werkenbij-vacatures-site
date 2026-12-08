@@ -78,6 +78,23 @@ async function heeftAfdelingskoppeling(email) {
   }
 }
 
+// Omgekeerde richting van toegestaneVacatureIds (die gaat van e-mailadres
+// naar afdelingen): hier van 1 afdeling naar alle gekoppelde
+// leidinggevenden-e-mailadressen. Gebruikt door BeoordelenTick om te
+// bepalen wie de verzamel-mail krijgt — een afdeling kan aan meerdere
+// leidinggevenden gekoppeld zijn, die krijgen dan allemaal de mail
+// (besloten met Wouter, 8 dec).
+async function leidinggevendenVoorAfdeling(afdeling) {
+  const tableClient = await getAfdelingshoofdenTableClient();
+  const emails = [];
+  for await (const entity of tableClient.listEntities({ queryOptions: { filter: `PartitionKey eq '${PARTITION_KEY}'` } })) {
+    if (naarAfdelingenArray(entity).includes(afdeling)) {
+      emails.push(entity.rowKey);
+    }
+  }
+  return emails;
+}
+
 module.exports = {
   PARTITION_KEY,
   getAfdelingshoofdenTableClient,
@@ -85,5 +102,6 @@ module.exports = {
   naarAfdelingenCsv,
   naarAfdelingenArray,
   heeftAfdelingskoppeling,
+  leidinggevendenVoorAfdeling,
   toDto
 };

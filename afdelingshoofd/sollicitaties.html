@@ -37,7 +37,7 @@
 
   <div class="table-wrap" style="margin-top:20px;">
     <table class="beheer-tabel">
-      <thead><tr><th>Naam</th><th>Vacature</th><th>Status</th><th>Ingediend op</th><th></th></tr></thead>
+      <thead><tr><th>Naam</th><th>Vacature</th><th>Status</th><th>Te beoordelen</th><th>Ingediend op</th><th></th></tr></thead>
       <tbody id="lijst-body"></tbody>
     </table>
   </div>
@@ -50,6 +50,7 @@
   const FASE_LABELS = {
     nieuw: "Nieuw",
     screening: "Screening",
+    beoordelen: "Beoordelen",
     eerste_gesprek: "Eerste gesprek",
     tweede_gesprek: "Tweede gesprek",
     aanbod: "Aanbod",
@@ -58,12 +59,59 @@
     afgewezen: "Afgewezen",
     ingetrokken: "Ingetrokken door kandidaat"
   };
+  // Drempel voor "Beoordelen": moet gelijk blijven aan
+  // BEOORDELEN_WERKDAGEN_DREMPEL in api/shared/sollicitatiesTable.js.
+  const BEOORDELEN_WERKDAGEN_DREMPEL = 9;
 
   function formatteerDatum(isoDatum) {
     if (!isoDatum) return "—";
     const datum = new Date(isoDatum);
     if (isNaN(datum)) return "—";
     return datum.toLocaleDateString("nl-NL", { day: "numeric", month: "short", year: "numeric" });
+  }
+
+  // Zelfde berekening als werkdagenWachtendOpBeoordeling in
+  // api/shared/sollicitatiesTable.js, op de DTO-vorm — bewust
+  // gedupliceerd, zelfde patroon als formatteerDatum() hierboven.
+  function isWeekendDag(datum) {
+    const dag = datum.getDay();
+    return dag === 0 || dag === 6;
+  }
+  function werkdagenTussen(vanafIso, totIso) {
+    const cursor = new Date(vanafIso);
+    cursor.setHours(0, 0, 0, 0);
+    const eind = new Date(totIso);
+    eind.setHours(0, 0, 0, 0);
+    let werkdagen = 0;
+    while (cursor < eind) {
+      cursor.setDate(cursor.getDate() + 1);
+      if (!isWeekendDag(cursor)) werkdagen++;
+    }
+    return werkdagen;
+  }
+  function werkdagenWachtendOpBeoordeling(sollicitatie) {
+    if (sollicitatie.status !== "beoordelen") return null;
+    const history = sollicitatie.statusHistory || [];
+    const beoordelenSinds = [...history].reverse().find(entry => entry.to === "beoordelen");
+    if (!beoordelenSinds) return null;
+    const reacties = sollicitatie.reacties || [];
+    const afdelingshoofdHeeftGereageerd = reacties.some(
+      r => r.rol === "afdelingshoofd" && r.timestamp > beoordelenSinds.timestamp
+    );
+    if (afdelingshoofdHeeftGereageerd) return null;
+    return werkdagenTussen(beoordelenSinds.timestamp, new Date().toISOString());
+  }
+  function beoordelenRijKlasse(sollicitatie) {
+    if (sollicitatie.status !== "beoordelen") return "";
+    const werkdagen = werkdagenWachtendOpBeoordeling(sollicitatie);
+    if (werkdagen === null) return "beoordelen-rij-groen";
+    return werkdagen >= BEOORDELEN_WERKDAGEN_DREMPEL ? "beoordelen-rij-rood" : "beoordelen-rij-oranje";
+  }
+  function beoordelenTekst(sollicitatie) {
+    if (sollicitatie.status !== "beoordelen") return "";
+    const werkdagen = werkdagenWachtendOpBeoordeling(sollicitatie);
+    if (werkdagen === null) return "Je hebt gereageerd";
+    return `Wacht ${werkdagen} werkdag${werkdagen === 1 ? "" : "en"} op jouw reactie`;
   }
 
   fetch("/api/afdelingshoofd/sollicitaties")
@@ -81,6 +129,8 @@
         .sort((a, b) => new Date(b.ingediendOp) - new Date(a.ingediendOp))
         .forEach(sollicitatie => {
           const rij = document.createElement("tr");
+          const rijKlasse = beoordelenRijKlasse(sollicitatie);
+          if (rijKlasse) rij.classList.add(rijKlasse);
 
           const naamCel = document.createElement("td");
           naamCel.textContent = `${sollicitatie.voornaam || ""} ${sollicitatie.achternaam || ""}`.trim() || "(onbekend)";
@@ -93,6 +143,10 @@
           const statusCel = document.createElement("td");
           statusCel.textContent = FASE_LABELS[sollicitatie.status] || sollicitatie.status;
           rij.appendChild(statusCel);
+
+          const beoordelenCel = document.createElement("td");
+          beoordelenCel.textContent = beoordelenTekst(sollicitatie);
+          rij.appendChild(beoordelenCel);
 
           const datumCel = document.createElement("td");
           datumCel.textContent = formatteerDatum(sollicitatie.ingediendOp);

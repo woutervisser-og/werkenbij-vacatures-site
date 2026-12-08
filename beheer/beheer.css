@@ -538,7 +538,22 @@ fieldset.header-keuze legend { font-size: 13.5px; font-weight: 700; color: #4a4a
 .kanban-kaart-slepend { opacity: 0.4; }
 .kanban-kaart-naam { font-weight: 700; font-size: 14.5px; }
 .kanban-kaart-vacature { font-size: 13px; color: #767672; }
-.kanban-kaart-meta { display: flex; align-items: center; }
+.kanban-kaart-meta { display: flex; align-items: center; font-size: 12.5px; color: #55554f; }
+
+/* Tegelkleur i.p.v. het kleine bolletje: bij "Beoordelen" reactie-
+   afhankelijk (groen = al gereageerd, oranje/rood = wachtend op de
+   leidinggevende), bij de rest van het bord de generieke aging-logica
+   (tijd sinds laatste statuswijziging). Zie kaartKleurKlasse() in
+   beheer/sollicitaties.html. */
+.kanban-kaart-groen { background: #EAF6EC; border-color: rgba(19, 165, 56, 0.35); }
+.kanban-kaart-oranje { background: #FFF4E3; border-color: rgba(241, 135, 0, 0.35); }
+.kanban-kaart-rood { background: #FBEAE9; border-color: rgba(179, 38, 30, 0.4); }
+
+/* Zelfde 3 standen, als rij-kleur op het leidinggevende-scherm
+   (afdelingshoofd/sollicitaties.html), alleen voor Beoordelen-rijen. */
+.beoordelen-rij-groen { background: #EAF6EC; }
+.beoordelen-rij-oranje { background: #FFF4E3; }
+.beoordelen-rij-rood { background: #FBEAE9; }
 /* Snelle acties op een kaart/rij: 2 kleine knoppen i.p.v. een dropdown. */
 .kaart-acties { display: flex; gap: 6px; flex-wrap: wrap; }
 .kaart-actie-knop {

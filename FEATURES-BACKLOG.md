@@ -40,11 +40,12 @@ te lezen zonder los in de data te duiken.
 | Labels/tags voor sollicitaties (bv. "referral", "intern doorverwezen", "senior") | Alleen de vaste statusreeks bestaat, geen vrije categorisering | Could | M |
 | Beoordeling/score per sollicitant (bv. 1-5 sterren) | Geen scoreveld | Could | S |
 | Kanban/pipeline-weergave (slepen tussen statussen) i.p.v. alleen een tabel | Status wijzigen kan alleen via een dropdown per rij | Could | L |
-| Zelf-configureerbare kolommen in het sollicitatie-overzicht (beheren + toevoegen) | Alleen de vaste, hardcoded kolommen bestaan nu; "toevoegen" betekent in de praktijk een uitbreidbaar datamodel, niet alleen een ander UI-laagje. Genoemd door Iska. **Concrete eerste wens** (meeting 3 dec): kolom "Beoordelen" toevoegen, zie ook categorie 6 (mail-trigger) | Should | L |
+| Zelf-configureerbare kolommen in het sollicitatie-overzicht (beheren + toevoegen) | Alleen de vaste, hardcoded kolommen bestaan nu; "toevoegen" betekent in de praktijk een uitbreidbaar datamodel, niet alleen een ander UI-laagje. Genoemd door Iska. ~~Concrete eerste wens: kolom "Beoordelen" toevoegen~~ ✅ zie hieronder, de rest (zelf kolommen kunnen toevoegen) blijft open | Should | L |
+| ~~"Beoordelen" als vaste fase in de pijplijn~~ ✅ | Afgerond (8 dec): een echte status in `BORD_FASES`, tussen "screening" en "eerste_gesprek" (bewust géén losse vlag of zijcategorie zoals "On hold" — Beoordelen is wél een plek in de volgorde). HR zet een kandidaat erop via de normale status-dropdown/drag, zichtbaar als kolom op het HR-bord en als statuswaarde op het leidinggevende-scherm. Zie categorie 4 (statusbolletje) en categorie 6 (mail-trigger) voor wat hierbovenop gebouwd is | Must | S |
 | ~~Handmatig een sollicitatie toevoegen (knop in het beheerportaal)~~ ✅ | Afgerond: `/beheer/sollicitatie-toevoegen.html`, CV/motivatiebrief optioneel (in tegenstelling tot het publieke formulier) | Must | S |
 | ~~Status "On hold" toevoegen~~ ✅ | Afgerond: geen bordkolom en geen exit-status, maar een derde categorie ertussenin, net als afgewezen/ingetrokken bereikbaar vanuit elke fase (eigen quick-actieknop + eigen "On hold"-tabblad), maar expliciet buiten `EXIT_STATUSSEN` gehouden zodat de bewaartermijn er niet op aanslaat | Must | S |
-| Statusbolletje + aantal dagen openstaand, zichtbaar voor Iska én leidinggevende | Nieuw, uit meeting Iska (3 dec). Er bestaat al een soortgelijke "aging"-indicator (groen/oranje/rood) in het HR-bord (`beheer/sollicitaties.html`); dit zou een uitbreiding zijn naar het leidinggevende-scherm, specifiek bedoeld als signaal "hier moet je op reageren" | Should | M |
-| Bulk-beoordeling (meerdere sollicitaties tegelijk naar "Beoordelen" zetten) | Nieuw, uit meeting Iska (3 dec), genoemd als te onderzoeken bij de "Beoordelen"-kolom hierboven, nog geen concreet ontwerp | ? | ? |
+| ~~Statusbolletje + aantal dagen openstaand, zichtbaar voor Iska én leidinggevende~~ ✅ | Afgerond (8 dec), specifiek voor Beoordelen-kaarten/rijen (niet het hele bord qua logica, wel qua uiterlijk): het bolletje is een **volledige tegelkleur** geworden op het HR-bord (groen/oranje/rood, bij Beoordelen reactie-afhankelijk i.p.v. de generieke aging-logica van de rest van het bord), plus een tijdsindicatie-tekst. Op het leidinggevende-scherm (platte tabel, geen kaarten) is dit een rij-kleur + een eigen kolom "Te beoordelen" ("Wacht X werkdagen op jouw reactie" / "Je hebt gereageerd") | Should | M |
+| Bulk-beoordeling (meerdere sollicitaties tegelijk naar "Beoordelen" zetten) | Nog niet gebouwd. Blijft open; de mail-infrastructuur (zie categorie 6) is er wel al klaar voor — de verzamel-mail groepeert sowieso per leidinggevende, dus bulk-acties vanuit het overzicht zouden hier automatisch in meelopen zonder een aparte mail-variant nodig te hebben | ? | ? |
 
 ## 2. Vacaturebeheer
 
@@ -129,6 +130,14 @@ de tag-in-chat-feature uit een eerdere ronde (nog steeds on hold).
    bevestigingsmail bij een nieuwe sollicitatie (PR #106) verstuurt nu
    echt. **Getest door Wouter (8 dec)**: proefsollicitatie ingediend,
    bevestigingsmail is aangekomen.
+6. **Nieuw, nog te doen**: Azure Application Setting `SITE_URL` zetten op
+   de volledige site-URL incl. `https://` (bijv. `https://werkenbij.ogcleanfuels.com`,
+   zelfde domein als de bestaande GitHub Actions-variabele `SITE_URL` die al
+   gebruikt wordt voor de tick-workflows, maar dan mét het `https://`-
+   voorvoegsel). Gebruikt door `api/BeoordelenTick` om een klikbare link
+   naar het dossier in de verzamel-mail te zetten. **Optioneel/dormant**:
+   zonder deze setting verstuurt de mail nog steeds, alleen zonder link
+   (kandidaatnaam als platte tekst) — zie `api/BeoordelenTick/index.js`.
 
 Mail-infrastructuur is hiermee end-to-end gereed, op punt 2 (forward naar
 Iska) na, die nog niet bevestigd is. Dit ontgrendelt nu ook de
@@ -144,8 +153,8 @@ Iska) na, die nog niet bevestigd is. Dit ontgrendelt nu ook de
 | Sjabloon-mail direct vanuit het portaal versturen bij statuswijziging (bv. afwijzing, uitnodiging) | Contact met kandidaten verloopt nu volledig los van het portaal (eigen mailbox) | Should | M |
 | Teams-notificatie bij nieuwe sollicitatie | Bestaat niet | Could | S |
 | Eigen, eenvoudiger reply-adres voor kandidaatcommunicatie | Genoemd door Iska, exacte wens nog onduidelijk: gaat dit om een vast antwoordadres i.p.v. een persoonlijke mailbox, of om iets anders? **Even uitvragen voor dit scherp genoeg is om in te schatten** | ? | ? |
-| Mail-trigger naar leidinggevende zodra een sollicitatie op "Beoordelen" wordt gezet | Nieuw, uit meeting Iska (3 dec), hoort bij de nieuwe "Beoordelen"-kolom (zie categorie 1). Hangt af van de Mail.Send-beslissing hierboven | Should | M |
-| Automatische herinneringsmail naar leidinggevende na 9 werkdagen zonder reactie | Nieuw, uit meeting Iska (3 dec). Hangt af van de Mail.Send-beslissing hierboven, plus een eigen vraag: telt "9 werkdagen" vanaf het indienen, of vanaf de laatste statuswijziging (zelfde patroon als de bestaande aging-logica)? En hoe wordt met feestdagen omgegaan? | Should | M |
+| ~~Mail-trigger naar leidinggevende zodra een sollicitatie op "Beoordelen" wordt gezet~~ ✅ | Afgerond (8 dec): **géén losse mail per statuswijziging** (zou bij bulk of snel-achter-elkaar acties tot een stortvloed aan mails leiden), maar een periodieke verzamel-mail. Nieuwe `api/BeoordelenTick` (zelfde "geen echte timer-triggers"-patroon als SollicitatiesTick/VacaturesTick, aangeroepen door `.github/workflows/beoordelen-tick.yml`), groepeert per leidinggevende (iedereen gekoppeld aan de afdeling krijgt de mail), markeert verzonden kandidaten zodat ze niet dubbel gemeld worden. **Nog niet op een schedule**: eerst handmatig met `proefdraai=true` verifiëren (zelfde voorzichtige aanpak als destijds bij de AVG-opschoning), daarna de uurlijkse cron activeren | Should | M |
+| ~~Automatische herinneringsmail naar leidinggevende na 9 werkdagen zonder reactie~~ ✅ | Afgerond (8 dec), zelfde `api/BeoordelenTick` als hierboven. **Besloten**: telt vanaf het moment dat de status naar "beoordelen" is gezet (niet vanaf indienen), in echte werkdagen (weekenden overgeslagen, feestdagen bewust genegeerd — bekende, geaccepteerde beperking). `BEOORDELEN_WERKDAGEN_DREMPEL = 9` in `api/shared/sollicitatiesTable.js` is de ene plek om dit te wijzigen, wordt ook gebruikt voor de tegel-/rijkleur hierboven (zelfde mechanisme, 2 uitingen) | Should | M |
 
 ## 7. Compliance (AVG/privacy)
 

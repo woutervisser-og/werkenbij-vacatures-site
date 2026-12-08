@@ -1,0 +1,32 @@
+name: Beoordelen - verzamel-mail naar leidinggevende
+
+# Stuurt elk uur, gegroepeerd per leidinggevende, 1 mail met alle nieuwe
+# kandidaten op "Beoordelen" + 1 mail met kandidaten die al 9+ werkdagen
+# zonder reactie wachten (zie api/BeoordelenTick en BEOORDELEN_WERKDAGEN_DREMPEL
+# in api/shared/sollicitatiesTable.js).
+#
+# Nog GEEN schedule: eerst een paar keer handmatig met proefdraai=true
+# controleren (zie mailplan in de response) voordat de uurlijkse planning
+# aangaat — zelfde aanpak als destijds bij sollicitaties-retentie.yml.
+# Schedule-regel (niet op het hele uur, minder kans op vertraging bij
+# GitHub's scheduler op drukke momenten), toe te voegen zodra geverifieerd:
+#   schedule:
+#     - cron: '11 * * * *'
+
+on:
+  workflow_dispatch:
+    inputs:
+      proefdraai:
+        description: "true = alleen tonen wat verstuurd zou worden, niets echt versturen"
+        type: boolean
+        default: true
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Roep beoordelen-tick endpoint aan
+        run: |
+          curl -sS -X POST "https://${{ vars.SITE_URL }}/api/onderhoud/beoordelenTick?proefdraai=${{ github.event_name == 'workflow_dispatch' && inputs.proefdraai || 'false' }}" \
+            -H "x-tick-secret: ${{ secrets.VACATURES_TICK_SECRET }}" \
+            -L --fail
