@@ -122,12 +122,17 @@ de tag-in-chat-feature uit een eerdere ronde (nog steeds on hold).
    besloten op 4 dec (de oudere "Application Access Policy" is door
    Microsoft zelf als legacy gemarkeerd). IT-partner bevestigt dat de app
    nu alleen nog bij `recruitment@ogcleanfuels.com` kan.
-5. Azure Application Setting `MAIL_AFZENDER` zetten op
-   `recruitment@ogcleanfuels.com` (Static Web App → Configuratie). Dit
-   kan Wouter zelf, geen Exchange-rechten voor nodig. Zodra dit staat
-   wordt `verstuurMail()` in de code daadwerkelijk actief (tot die tijd
-   faalt hij stil, zie `api/shared/mail.js`) en gaat de bevestigingsmail
-   bij een nieuwe sollicitatie (PR #106) echt verzenden.
+5. ~~Azure Application Setting `MAIL_AFZENDER` zetten op
+   `recruitment@ogcleanfuels.com`~~ ✅ Afgerond door Wouter (8 dec), via
+   Omgevingsvariabelen (niet "Configuratie", die is in de nieuwere Azure-
+   portal apart verplaatst). `verstuurMail()` is hiermee actief: de
+   bevestigingsmail bij een nieuwe sollicitatie (PR #106) verstuurt nu
+   echt. **Nog te testen**: een proefsollicitatie indienen en checken of
+   de mail aankomt.
+
+Mail-infrastructuur is hiermee end-to-end gereed, op punt 2 (forward naar
+Iska) na, die nog niet bevestigd is. Dit ontgrendelt nu ook de
+"Beoordelen"-mail-trigger en de 9-dagen-herinnering (zie tabel hieronder).
 5. Zodra stap 4 bevestigd is: Azure Application Setting `MAIL_AFZENDER`
    zetten op `recruitment@ogcleanfuels.com` (Static Web App →
    Configuratie). Pas dan wordt `verstuurMail()` in de code daadwerkelijk
