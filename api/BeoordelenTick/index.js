@@ -36,8 +36,21 @@ function kandidaatRegel({ id, naam, vacatureTitel }) {
   return `<li><a href="${link}">${veiligeNaam}</a> — ${veiligeVacature}</li>`;
 }
 
+// Duidelijke knop naar het portaal, niet alleen de kandidaatnamen als
+// link in de lijst — inline styles, geen <style>-blok of een echt
+// <button>-element: dat wordt door te veel e-mailclients onbetrouwbaar
+// weergegeven, een gestylede <a> is de gangbare, veilige aanpak voor een
+// "knop" in HTML-mail. Zelfde dormant-patroon als de kandidaatlinks:
+// zonder SITE_URL geen knop, i.p.v. een kapotte link.
+function portaalKnop() {
+  if (!SITE_URL) return "";
+  return `<p style="margin:24px 0 0;">
+    <a href="${SITE_URL}/leidinggevende" style="display:inline-block;background:#F18700;color:#ffffff;text-decoration:none;padding:10px 22px;border-radius:6px;font-weight:bold;font-family:Arial,sans-serif;">Bekijk in het portaal</a>
+  </p>`;
+}
+
 function digestMailInhoud(intro, kandidaten) {
-  return `<p>${intro}</p><ul>${kandidaten.map(kandidaatRegel).join("")}</ul>`;
+  return `<p>${intro}</p><ul>${kandidaten.map(kandidaatRegel).join("")}</ul>${portaalKnop()}`;
 }
 
 function naarKandidaat(entity) {
