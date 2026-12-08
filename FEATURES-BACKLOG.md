@@ -140,13 +140,10 @@ de tag-in-chat-feature uit een eerdere ronde (nog steeds on hold).
    zonder deze setting verstuurt de mail nog steeds, alleen zonder link
    (kandidaatnaam als platte tekst) — zie `api/BeoordelenTick/index.js`.
 
-Mail-infrastructuur is hiermee end-to-end gereed, op punt 2 (forward naar
-Iska) na, die nog niet bevestigd is. Dit ontgrendelt nu ook de
-"Beoordelen"-mail-trigger en de 9-dagen-herinnering (zie tabel hieronder).
-5. Zodra stap 4 bevestigd is: Azure Application Setting `MAIL_AFZENDER`
-   zetten op `recruitment@ogcleanfuels.com` (Static Web App →
-   Configuratie). Pas dan wordt `verstuurMail()` in de code daadwerkelijk
-   actief (tot die tijd faalt hij stil, zie `api/shared/mail.js`).
+Mail-infrastructuur is hiermee end-to-end gereed en getest (bevestigingsmail
++ Beoordelen-verzamelmail staan allebei echt te versturen), op 2 punten na:
+punt 2 hierboven (forward naar Iska, nog niet bevestigd) en punt 6
+hierboven (`SITE_URL`, optioneel voor klikbare links).
 
 | Feature | Wat ontbreekt nu | Prioriteit | Inschatting |
 |---|---|---|---|
