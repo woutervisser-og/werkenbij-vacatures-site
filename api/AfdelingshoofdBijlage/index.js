@@ -10,6 +10,8 @@ const { huidigeGebruiker } = require("../shared/huidigeGebruiker");
 module.exports = async function (context, req) {
   const id = context.bindingData.id;
   const veld = req.query.veld === "motivatiebrief" ? "motivatiebrief" : "cv";
+  // Zie SollicitatieBijlage voor waarom dit nodig is (PDF-voorvertoning).
+  const inline = req.query.weergave === "inline";
   const email = huidigeGebruiker(req);
 
   try {
@@ -43,7 +45,7 @@ module.exports = async function (context, req) {
       status: 200,
       headers: {
         "Content-Type": contentType,
-        "Content-Disposition": `attachment; filename="${(oorspronkelijkeNaam || blobNaam).replace(/"/g, "")}"`
+        "Content-Disposition": `${inline ? "inline" : "attachment"}; filename="${(oorspronkelijkeNaam || blobNaam).replace(/"/g, "")}"`
       },
       body: inhoud,
       isRaw: true

@@ -9,6 +9,12 @@ const { getCvBijlagenContainerClient, TOEGESTANE_EXTENSIES } = require("../share
 module.exports = async function (context, req) {
   const id = context.bindingData.id;
   const veld = req.query.veld === "motivatiebrief" ? "motivatiebrief" : "cv";
+  // ?weergave=inline: voor de PDF-voorvertoning in het dossier (<iframe>),
+  // i.p.v. een downloaddialoog te forceren. De downloadknop blijft zonder
+  // deze parameter werken (standaard attachment). fetch()-gebruik (de
+  // Word-voorvertoning met mammoth.js) negeert deze header toch, dus
+  // daarvoor is dit niet nodig.
+  const inline = req.query.weergave === "inline";
 
   try {
     const tableClient = await getSollicitatiesTableClient();
@@ -34,7 +40,7 @@ module.exports = async function (context, req) {
       status: 200,
       headers: {
         "Content-Type": contentType,
-        "Content-Disposition": `attachment; filename="${(oorspronkelijkeNaam || blobNaam).replace(/"/g, "")}"`
+        "Content-Disposition": `${inline ? "inline" : "attachment"}; filename="${(oorspronkelijkeNaam || blobNaam).replace(/"/g, "")}"`
       },
       body: inhoud,
       isRaw: true
