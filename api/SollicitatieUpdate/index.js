@@ -9,7 +9,7 @@ const {
 const { huidigeGebruiker } = require("../shared/huidigeGebruiker");
 
 // Notities komen binnen als HTML (rich-text editor in het beheerformulier,
-// zie beheer/sollicitatie-dossier.html). Alleen de opmaak die de editor
+// zie beheer/sollicitatie-dossier). Alleen de opmaak die de editor
 // daadwerkelijk kan produceren is toegestaan, verder niks (geen attributen,
 // geen script/style/etc.) — dit is opgeslagen HTML die later met
 // innerHTML wordt getoond, dus zonder whitelist zou dit een opslagplek

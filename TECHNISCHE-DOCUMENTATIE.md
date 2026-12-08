@@ -288,7 +288,7 @@ wordt op dezelfde manier als `headerJson` opgeslagen.
 
 **Body-blokken** (14 vaste types waarmee HR een vacature-pagina
 samenstelt, incl. volgorde — zie `ARCHITECTUUR-HR-PORTAAL.md` voor de
-volledige lijst en `beheer/vacature.html`/`scripts/generate-vacatures/generate.js`
+volledige lijst en `beheer/vacature`/`scripts/generate-vacatures/generate.js`
 voor resp. de editor en de renderer): `intro_gecentreerd`,
 `intro_split`, `tekst`, `tekst_kolommen`, `uitgelichte_quote`,
 `afbeelding_tekst`, `bullet_lijst`, `arbeidsvoorwaarden_grid`,
@@ -314,7 +314,7 @@ van het oorspronkelijke ontwerp in `ARCHITECTUUR-HR-PORTAAL.md`, zie
 sectie 13):
 
 - **6 pipeline-fases** (`BORD_FASES`, de kanban-kolommen in
-  `beheer/sollicitaties.html`, in deze vaste volgorde): `nieuw` →
+  `beheer/sollicitaties`, in deze vaste volgorde): `nieuw` →
   `screening` → `eerste_gesprek` → `tweede_gesprek` → `aanbod` →
   `aangenomen`.
 - **2 exit-statussen** (`EXIT_STATUSSEN`, vanuit elke fase bereikbaar,
@@ -341,7 +341,7 @@ toe, met de ingelogde gebruiker uit `api/shared/huidigeGebruiker.js`
 meestuurt bij een ingelogde sessie, valt terug op `"onbekend"`).
 
 **Notities-sanitization**: `notities` komt binnen als HTML vanuit een
-`contenteditable`-rich-text-veld in `beheer/sollicitatie-dossier.html`
+`contenteditable`-rich-text-veld in `beheer/sollicitatie-dossier`
 en wordt later weer via `innerHTML` getoond — zonder whitelist zou dit
 een stored-XSS-vector zijn. `SollicitatieUpdate` filtert daarom door
 `sanitize-html` met een strikte allowlist: alleen
@@ -428,7 +428,7 @@ de onderliggende CRUD-operatie laten falen).
 ```json
 { "route": "/beheer/*", "allowedRoles": ["authenticated"] },
 { "route": "/afdelingshoofd/*", "allowedRoles": ["authenticated"] },
-{ "route": "/leidinggevende", "rewrite": "/afdelingshoofd/sollicitaties.html", "allowedRoles": ["authenticated"] },
+{ "route": "/leidinggevende", "rewrite": "/afdelingshoofd/sollicitaties/index.html", "allowedRoles": ["authenticated"] },
 { "route": "/api/afdelingshoofd*", "allowedRoles": ["afdelingshoofd"] },
 { "route": "/api/vacatures*", "allowedRoles": ["hrbeheer"] },
 { "route": "/api/media*", "allowedRoles": ["hrbeheer"] },
@@ -452,7 +452,7 @@ hebben:
 - **hrbeheer**: lidmaatschap van de Entra-beveiligingsgroep
   `HR_GROUP_ID`, gecheckt via Microsoft Graph.
 - **afdelingshoofd**: een rij voor de ingelogde gebruiker in de
-  `Afdelingshoofden`-tabel (beheerd via `beheer/afdelingshoofden.html`).
+  `Afdelingshoofden`-tabel (beheerd via `beheer/afdelingshoofden`).
   Bewust geen Entra-groep (meer): HR kent deze rol zelf toe, zonder dat
   daar een Entra-beheerder voor nodig is.
 
@@ -478,7 +478,7 @@ sorteerbaar (titel, afdeling, sluitingsdatum, aantal sollicitaties — dat
 laatste live berekend uit een aparte `GET /api/sollicitatiebeheer`-call).
 Verwijderen vraagt een `confirm()`.
 
-**`beheer/vacature.html` — vacature aanmaken/bewerken.** De meest
+**`beheer/vacature` — vacature aanmaken/bewerken.** De meest
 complexe pagina. Alle vaste velden (afdeling, locatie, werkgebied,
 dienstverband, opleidingsniveau, salaris, data, status), headerkeuze
 (foto-upload/bestaande foto/video-URL), en een volledige **meertalige
@@ -494,7 +494,7 @@ status-overgangen (elke status is vanuit elke andere direct kiesbaar in
 de dropdown, de lineaire flow uit het architectuurdocument wordt in de
 UI niet afgedwongen).
 
-**`beheer/sollicitaties.html` — sollicitatiepijplijn.** 4 weergaves:
+**`beheer/sollicitaties` — sollicitatiepijplijn.** 4 weergaves:
 Bord (kanban, 6 kolommen = `BORD_FASES`, HTML5 drag-and-drop),
 Lijst (sorteerbare tabel), Afgewezen, Archief (= status `ingetrokken`).
 Alle filtering/sortering gebeurt client-side op 1 keer geladen dataset
@@ -504,7 +504,7 @@ sinds de laatste statuswijziging) wordt ook hergebruikt op de
 dossierpagina. Net als bij vacatures: **geen** afdwinging van toegestane
 status-overgangen — elke kolom/status is vanuit elke andere bereikbaar.
 
-**`beheer/sollicitatie-dossier.html` — kandidaatdossier.** Contactgegevens,
+**`beheer/sollicitatie-dossier` — kandidaatdossier.** Contactgegevens,
 motivatietekst, CV/motivatiebrief-downloadlinks
 (`/api/sollicitatiebeheer/{id}/bijlage?veld=...`), volledige statushistorie
 (tijdlijn, met wie de wijziging deed), en een notitieveld

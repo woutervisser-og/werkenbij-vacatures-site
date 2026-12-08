@@ -47,7 +47,7 @@ async function isLidVanGroep(context, accessToken, groupId, userId) {
 //
 // De afdelingshoofd-rol komt bewust niet (meer) uit een Entra-groep, maar
 // rechtstreeks uit de Afdelingshoofden-koppeltabel die HR al beheert via
-// beheer/afdelingshoofden.html. Zo kan HR zelf iemand als leidinggevende
+// beheer/afdelingshoofden. Zo kan HR zelf iemand als leidinggevende
 // aanwijzen zonder dat daar een Entra-beheerder aan te pas hoeft te komen.
 // hrbeheer blijft wel aan de Entra-groep gekoppeld, dat is een zwaardere
 // rol (alle vacatures/sollicitaties) die bewust apart beheerd wordt.

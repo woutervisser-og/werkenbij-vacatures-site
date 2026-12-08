@@ -22,7 +22,7 @@ deze ronde niets geïmplementeerd, alleen geïnventariseerd en geprioriteerd.
 
 ## 1. Sollicitatiebeheer (kandidatenstroom)
 
-Het huidige overzicht (`/beheer/sollicitaties.html`) is 1 platte tabel:
+Het huidige overzicht (`/beheer/sollicitaties`) is 1 platte tabel:
 naam, vacature, contact, datum, status-dropdown, bijlage-links. Geen
 filter, geen zoekfunctie, geen paginering, en de motivatietekst is nergens
 te lezen zonder los in de data te duiken.

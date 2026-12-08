@@ -17,7 +17,7 @@
         // URL te moeten onthouden.
         if (Array.isArray(principal.userRoles) && principal.userRoles.includes("hrbeheer")) {
           const wisselLink = document.createElement("a");
-          wisselLink.href = "/beheer/index.html";
+          wisselLink.href = "/beheer";
           wisselLink.textContent = "Naar HR-beheer";
           gebruikerInfoEl.appendChild(wisselLink);
         }

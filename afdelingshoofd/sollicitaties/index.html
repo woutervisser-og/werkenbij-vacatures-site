@@ -12,7 +12,7 @@
 
 <div class="beheer-topbar">
   <div class="beheer-topbar-merk">
-    <a href="/afdelingshoofd/sollicitaties.html" class="logo" aria-label="OG Clean Fuels, naar het overzicht">
+    <a href="/afdelingshoofd/sollicitaties" class="logo" aria-label="OG Clean Fuels, naar het overzicht">
       <span class="logo-afbeelding-wrap">
         <img class="logo-afbeelding logo-afbeelding-kleur" src="/images/logo/og-logo-kleur.png" alt="OG Clean Fuels">
       </span>
@@ -156,7 +156,7 @@
           actiesCel.className = "acties";
           const bekijkLink = document.createElement("a");
           bekijkLink.className = "btn btn-klein btn-secundair btn-icoon";
-          bekijkLink.href = "/afdelingshoofd/dossier.html?id=" + encodeURIComponent(sollicitatie.id);
+          bekijkLink.href = "/afdelingshoofd/dossier?id=" + encodeURIComponent(sollicitatie.id);
           bekijkLink.title = "Bekijken";
           bekijkLink.setAttribute("aria-label", "Bekijken");
           bekijkLink.innerHTML = icoonSvg("oog", 14);

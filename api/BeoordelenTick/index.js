@@ -32,7 +32,7 @@ function kandidaatRegel({ id, naam, vacatureTitel }) {
   const veiligeNaam = escapeHtml(naam || "(onbekend)");
   const veiligeVacature = escapeHtml(vacatureTitel || "—");
   if (!SITE_URL) return `<li>${veiligeNaam} — ${veiligeVacature}</li>`;
-  const link = `${SITE_URL}/afdelingshoofd/dossier.html?id=${encodeURIComponent(id)}`;
+  const link = `${SITE_URL}/afdelingshoofd/dossier?id=${encodeURIComponent(id)}`;
   return `<li><a href="${link}">${veiligeNaam}</a> — ${veiligeVacature}</li>`;
 }
 

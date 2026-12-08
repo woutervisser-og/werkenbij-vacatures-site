@@ -12,7 +12,7 @@
 
 <div class="beheer-topbar">
   <div class="beheer-topbar-merk">
-    <a href="/beheer/index.html" class="logo" aria-label="OG Clean Fuels beheer, naar het overzicht">
+    <a href="/beheer" class="logo" aria-label="OG Clean Fuels beheer, naar het overzicht">
       <span class="logo-afbeelding-wrap">
         <img class="logo-afbeelding logo-afbeelding-kleur" src="/images/logo/og-logo-kleur.png" alt="OG Clean Fuels">
       </span>
@@ -23,9 +23,9 @@
 </div>
 
 <nav class="beheer-nav">
-  <a href="/beheer/index.html" class="beheer-nav-link beheer-nav-actief">Vacatures</a>
-  <a href="/beheer/sollicitaties.html" class="beheer-nav-link">Sollicitaties</a>
-  <a href="/beheer/afdelingshoofden.html" class="beheer-nav-link">Leidinggevenden</a>
+  <a href="/beheer" class="beheer-nav-link beheer-nav-actief">Vacatures</a>
+  <a href="/beheer/sollicitaties" class="beheer-nav-link">Sollicitaties</a>
+  <a href="/beheer/afdelingshoofden" class="beheer-nav-link">Leidinggevenden</a>
 </nav>
 
 <div class="beheer-geen-toegang">
@@ -36,7 +36,7 @@
 <main class="beheer-main">
   <div class="beheer-header-rij">
     <h1>Vacatures</h1>
-    <a href="/beheer/vacature.html" class="btn btn-klein"><svg class="icoon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>Nieuwe vacature</a>
+    <a href="/beheer/vacature" class="btn btn-klein"><svg class="icoon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>Nieuwe vacature</a>
   </div>
 
   <div id="melding"></div>
@@ -205,7 +205,7 @@
     const titelCel = document.createElement("td");
     const titelLink = document.createElement("a");
     titelLink.className = "beheer-titel-link";
-    titelLink.href = "/beheer/vacature.html?id=" + encodeURIComponent(vacature.id);
+    titelLink.href = "/beheer/vacature?id=" + encodeURIComponent(vacature.id);
     titelLink.textContent = vacature.titel || "(zonder titel)";
     titelCel.appendChild(titelLink);
     rij.appendChild(titelCel);
@@ -223,7 +223,7 @@
     if (aantalSollicitaties > 0) {
       const link = document.createElement("a");
       link.className = "beheer-sollicitaties-link";
-      link.href = "/beheer/sollicitaties.html?vacatureId=" + encodeURIComponent(vacature.id);
+      link.href = "/beheer/sollicitaties?vacatureId=" + encodeURIComponent(vacature.id);
       link.textContent = aantalSollicitaties + (aantalSollicitaties === 1 ? " sollicitatie" : " sollicitaties");
       sollicitatiesCel.appendChild(link);
     } else {
@@ -236,7 +236,7 @@
 
     const bewerkLink = document.createElement("a");
     bewerkLink.className = "btn btn-klein btn-secundair btn-icoon";
-    bewerkLink.href = "/beheer/vacature.html?id=" + encodeURIComponent(vacature.id);
+    bewerkLink.href = "/beheer/vacature?id=" + encodeURIComponent(vacature.id);
     bewerkLink.title = "Bewerken";
     bewerkLink.setAttribute("aria-label", "Bewerken");
     bewerkLink.innerHTML = icoonSvg("potlood");
@@ -244,7 +244,7 @@
 
     const dupliceerLink = document.createElement("a");
     dupliceerLink.className = "btn btn-klein btn-secundair btn-icoon";
-    dupliceerLink.href = "/beheer/vacature.html?kopieerVan=" + encodeURIComponent(vacature.id);
+    dupliceerLink.href = "/beheer/vacature?kopieerVan=" + encodeURIComponent(vacature.id);
     dupliceerLink.title = "Dupliceren";
     dupliceerLink.setAttribute("aria-label", "Dupliceren");
     dupliceerLink.innerHTML = icoonSvg("kopieren");
