@@ -662,6 +662,63 @@ ${renderBroodkruimel(vacature, taalcode, t)}
 `;
 }
 
+// ===== sitemap.xml + robots.txt =====
+// Los van de .html-vraag (die de publieke site-URL's zelf nog moet
+// veranderen): dit maakt alle vacature- en algemene pagina's vindbaar
+// voor crawlers zonder dat ze JavaScript hoeven uit te voeren of eerst
+// via vacatures.html (die client-side gerenderd wordt) te hoeven
+// doorklikken. Belangrijk voor zowel zoekmachines als LLM-crawlers
+// (GPTBot, ClaudeBot, CCBot, etc. voeren doorgaans geen JS uit).
+const SITEMAP_PAD = path.join(__dirname, "..", "..", "sitemap.xml");
+const ROBOTS_PAD = path.join(__dirname, "..", "..", "robots.txt");
+
+function xmlEscape(tekst) {
+  return String(tekst)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+// entries: [{ loc, alternates: [{ hreflang, href }] }], zelfde
+// hreflang/x-default-opzet als renderHreflangTags hierboven, nu als losse
+// <xhtml:link>-elementen i.p.v. <link>-tags in de <head>.
+function genereerSitemap(entries) {
+  const urls = entries
+    .map(entry => {
+      const alternates = entry.alternates
+        .map(alt => `    <xhtml:link rel="alternate" hreflang="${alt.hreflang}" href="${xmlEscape(alt.href)}"/>`)
+        .join("\n");
+      return `  <url>\n    <loc>${xmlEscape(entry.loc)}</loc>\n${alternates}\n  </url>`;
+    })
+    .join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls}\n</urlset>\n`;
+}
+
+function genereerRobotsTxt() {
+  return `User-agent: *\nAllow: /\n\nSitemap: ${SITE_BASE_URL}/sitemap.xml\n`;
+}
+
+// Alternates voor een algemene pagina (index/vacatures/contact): altijd
+// alle ondersteunde talen, want die bestaan voor elke taal (in
+// tegenstelling tot een vacature, die niet in elke taal vertaald hoeft
+// te zijn).
+function algemenePaginaEntries() {
+  const entries = [];
+  ["index.html", "vacatures.html", "contact.html"].forEach(bestand => {
+    const alternates = ONDERSTEUNDE_TALEN.map(taal => ({
+      hreflang: taal,
+      href: `${SITE_BASE_URL}${padVoorAlgemenePagina(taal, bestand)}`
+    }));
+    alternates.push({ hreflang: "x-default", href: `${SITE_BASE_URL}${padVoorAlgemenePagina("en", bestand)}` });
+    ONDERSTEUNDE_TALEN.forEach(taal => {
+      entries.push({ loc: `${SITE_BASE_URL}${padVoorAlgemenePagina(taal, bestand)}`, alternates });
+    });
+  });
+  return entries;
+}
+
 async function main() {
   const response = await fetch(VACATURES_API_URL);
   if (!response.ok) {
@@ -672,6 +729,7 @@ async function main() {
 
   const gebruikteSlugs = new Set();
   let aantalPaginas = 0;
+  const sitemapEntries = algemenePaginaEntries();
 
   vacatures.forEach(vacature => {
     // EN-vertaling, met terugval op de platte (NL-alias) velden voor een
@@ -715,7 +773,17 @@ async function main() {
       console.log(`Gegenereerd: ${taalcode}/vacature/${slug}.html`);
       aantalPaginas++;
     });
+
+    const alternates = beschikbareTalen.map(taal => ({ hreflang: taal, href: publiekeUrlVoorTaal(taal, slug) }));
+    alternates.push({ hreflang: "x-default", href: publiekeUrlVoorTaal("en", slug) });
+    beschikbareTalen.forEach(taal => {
+      sitemapEntries.push({ loc: publiekeUrlVoorTaal(taal, slug), alternates });
+    });
   });
+
+  fs.writeFileSync(SITEMAP_PAD, genereerSitemap(sitemapEntries));
+  fs.writeFileSync(ROBOTS_PAD, genereerRobotsTxt());
+  console.log(`sitemap.xml geschreven met ${sitemapEntries.length} URL's.`);
 
   console.log(`Klaar, ${aantalPaginas} pagina's gegenereerd voor ${vacatures.length} vacatures.`);
 }

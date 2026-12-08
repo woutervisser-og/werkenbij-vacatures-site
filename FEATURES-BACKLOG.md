@@ -73,6 +73,7 @@ te lezen zonder los in de data te duiken.
 | Landcode-dropdown bij het telefoonnummerveld | Nieuw, uit meeting Iska (3 dec). Nu een vrij tekstveld met een optionele "+" ervoor; een dropdown zou het makkelijker maken om het juiste land te kiezen, vooral relevant omdat dit formulier in meerdere landen gebruikt wordt | Should | S |
 | "Vergelijkbare vacatures" onderaan een detailpagina | Geen suggesties, kandidaat moet zelf terug naar het overzicht | Could | M |
 | Job-alert (e-mail bij nieuwe vacature in gekozen categorie) | Bestaat niet | Could | L |
+| ~~Vindbaarheid voor crawlers (zoekmachines én LLM's)~~ ✅ | Afgerond (8 dec): `scripts/generate-vacatures/generate.js` genereert nu ook `sitemap.xml` (alle vacature- en algemene pagina's, per taal, met hreflang-alternates) en `robots.txt` (verwijst naar de sitemap), bij elke deploy opnieuw — zelfde build-artefact-status als de gegenereerde vacaturepagina's zelf, dus niet in git getrackt. **Blijft open**: `vacatures.html` (het overzicht) rendert de vacature-kaarten en de links naar de detailpagina's nog altijd client-side (`fetch()` + `innerHTML`); een crawler die geen JavaScript uitvoert (zoals veel LLM-crawlers) ziet die pagina dus nog steeds leeg — de sitemap is hiervoor het vangnet, maar lost dit niet bij de bron op. Groter werk, apart te plannen | Should | S (sitemap, gedaan) / M (overzicht server-side, open) |
 
 ## 4. Rapportage & inzicht
 
