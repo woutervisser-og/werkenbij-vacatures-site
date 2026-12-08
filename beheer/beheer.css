@@ -132,6 +132,25 @@ table.beheer-tabel td.acties { display: flex; gap: 8px; justify-content: flex-en
    uitpakt zodra de kolom te smal wordt om ze naast elkaar te zetten. */
 .bijlagen-links { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 
+/* CV/motivatiebrief-voorvertoning: PDF native in een iframe, Word (.docx)
+   als omgezette HTML (mammoth.js). Beide op volle breedte van de kolom,
+   met een scrollbare, begrensde hoogte i.p.v. de pagina te laten groeien
+   met de lengte van het document. */
+.bijlage-voorvertoning { width: 100%; max-width: 640px; }
+.bijlage-voorvertoning-pdf { width: 100%; height: 520px; border: 1px solid #d8d8d4; border-radius: 8px; }
+.bijlage-voorvertoning-docx {
+  max-height: 520px;
+  overflow-y: auto;
+  border: 1px solid #d8d8d4;
+  border-radius: 8px;
+  padding: 16px 20px;
+  background: var(--og-white);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.bijlage-voorvertoning-docx p { margin: 0 0 10px; }
+.bijlage-voorvertoning-docx ul, .bijlage-voorvertoning-docx ol { margin: 0 0 10px; padding-left: 22px; }
+
 /* Vacature-overzicht: 1 sectie (met eigen tabel) per status i.p.v. 1
    platte tabel met een status-kolom, zodat bv. gearchiveerde vacatures
    niet tussen de actieve door staan. */
