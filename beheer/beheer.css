@@ -127,16 +127,11 @@ table.beheer-tabel th {
 table.beheer-tabel tr:last-child td { border-bottom: none; }
 table.beheer-tabel td.acties { display: flex; gap: 8px; justify-content: flex-end; white-space: nowrap; }
 
-/* Bijlagen-knoppen (CV/motivatiebrief): op eigen regel onder elkaar met
-   vaste ruimte ertussen, i.p.v. een inline marginLeft-hack die scheef
-   uitpakt zodra de kolom te smal wordt om ze naast elkaar te zetten. */
-.bijlagen-links { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
-
 /* CV/motivatiebrief-voorvertoning: PDF native in een iframe, Word (.docx)
-   als omgezette HTML (mammoth.js). Beide op volle breedte van de kolom,
-   met een scrollbare, begrensde hoogte i.p.v. de pagina te laten groeien
-   met de lengte van het document. */
-.bijlage-voorvertoning { width: 100%; max-width: 640px; }
+   als omgezette HTML (mammoth.js). Op volle breedte van de sectie, met
+   een scrollbare, begrensde hoogte i.p.v. de pagina te laten groeien met
+   de lengte van het document. */
+.bijlage-voorvertoning { width: 100%; }
 .bijlage-voorvertoning-pdf { width: 100%; height: 520px; border: 1px solid #d8d8d4; border-radius: 8px; }
 .bijlage-voorvertoning-docx {
   max-height: 520px;
@@ -604,22 +599,41 @@ fieldset.header-keuze legend { font-size: 13.5px; font-weight: 700; color: #4a4a
 .sollicitatie-rij-klikbaar { cursor: pointer; }
 .sollicitatie-rij-klikbaar:hover { background: var(--og-cream); }
 
-/* ===== Kandidaatdossier ===== */
-.dossier-grid {
-  display: grid;
-  grid-template-columns: 1.6fr 1fr;
-  gap: 20px;
-  align-items: start;
+/* ===== Kandidaatdossier =====
+   1 vloeiende kolom i.p.v. een 2-koloms grid: contact + status staan in
+   een compacte detailbalk direct onder de naam (geen eigen kaart meer),
+   Notities en Gesprek staan naast elkaar in 1 rij (de 2 secties waar HR
+   het meest actief iets mee doet), de rest (Motivatie/Documenten/
+   Tijdlijn) staat eronder op volle breedte. Minder lege ruimte dan de
+   oude 2-koloms opzet, waarbij de korte kolom vaak veel korter was dan
+   de lange. */
+.dossier-terug-link { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; color: #767672; text-decoration: none; margin-bottom: 10px; }
+.dossier-terug-link:hover { color: var(--og-orange-dark); }
+.dossier-terug-link .icoon { margin-right: 0; }
+
+.dossier-detailbalk {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 14px 18px; background: var(--og-white); border: 1px solid #e5e5e2;
+  border-radius: 12px; margin-bottom: 20px; font-size: 14px;
 }
-@media (max-width: 900px) {
-  .dossier-grid { grid-template-columns: 1fr; }
+.dossier-detailbalk-contact { display: flex; flex-wrap: wrap; gap: 18px; color: #4a4a4a; }
+.dossier-detailbalk-contact span { display: inline-flex; align-items: center; gap: 6px; }
+.dossier-detailbalk-contact .icoon { margin-right: 0; }
+.dossier-detailbalk-status { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.dossier-detailbalk-status select {
+  font-family: 'Open Sans', sans-serif;
+  font-size: 14.5px;
+  padding: 9px 12px;
+  border: 1px solid #d8d8d4;
+  border-radius: 8px;
 }
-.dossier-kolom-hoofd, .dossier-kolom-zijkant { display: flex; flex-direction: column; gap: 20px; }
+
 .dossier-sectie {
   background: var(--og-white);
   border: 1px solid #e5e5e2;
   border-radius: 12px;
   padding: 20px;
+  margin-bottom: 20px;
 }
 .dossier-sectie-kop {
   font-size: 15px;
@@ -629,15 +643,40 @@ fieldset.header-keuze legend { font-size: 13.5px; font-weight: 700; color: #4a4a
   color: var(--og-orange-dark);
   margin-bottom: 14px;
 }
-.dossier-status-rij { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 12px; }
-.dossier-status-rij select {
-  font-family: 'Open Sans', sans-serif;
-  font-size: 14.5px;
-  padding: 9px 12px;
-  border: 1px solid #d8d8d4;
-  border-radius: 8px;
-}
 .dossier-motivatie { font-size: 14px; line-height: 1.6; white-space: pre-wrap; }
+
+.dossier-rij-tweeup { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+.dossier-rij-tweeup .dossier-sectie { margin-bottom: 0; }
+@media (max-width: 900px) {
+  .dossier-rij-tweeup { grid-template-columns: 1fr; }
+}
+
+/* Documenten: CV staat altijd open (belangrijkste document, geen klik
+   waard om 'm te zien), motivatiebrief is optioneel/ingeklapt totdat je
+   'm opent — scheelt ruimte voor iets dat minder vaak bekeken wordt. */
+.bijlage-rij { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.bijlage-rij-naam { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+.bijlage-voorvertoning { margin-bottom: 20px; }
+.bijlage-voorvertoning:last-child { margin-bottom: 0; }
+
+.bijlage-details { border: 1px solid #e5e5e2; border-radius: 10px; overflow: hidden; }
+.bijlage-samenvatting {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 12px 14px; cursor: pointer; list-style: none; font-size: 14px; font-weight: 600;
+}
+.bijlage-samenvatting::-webkit-details-marker { display: none; }
+.bijlage-samenvatting:hover { background: var(--og-cream); }
+.bijlage-details[open] .bijlage-samenvatting { border-bottom: 1px solid #e5e5e2; }
+.bijlage-details .bijlage-voorvertoning { border: none; border-radius: 0; margin: 0; }
+
+.dossier-verwijder-link {
+  border: none; background: none; padding: 6px 0;
+  font-size: 13px; color: #b3261e; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+}
+.dossier-verwijder-link:hover { text-decoration: underline; }
+
+.tijdlijn-meer-knop { border: none; background: none; padding: 8px 0 0; color: var(--og-orange-dark); font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.tijdlijn-meer-knop:hover { text-decoration: underline; }
 
 /* Rich-text-werkbalk voor het notitieveld (contenteditable + execCommand,
    geen externe editor-library nodig voor vet/cursief/lijsten). */
@@ -859,12 +898,13 @@ fieldset.header-keuze legend { font-size: 13.5px; font-weight: 700; color: #4a4a
   .beheer-topbar,
   .beheer-geen-toegang,
   .dossier-header-knoppen,
+  .dossier-terug-link,
   #melding,
-  .dossier-status-rij,
+  .dossier-detailbalk-status,
   .rte-werkbalk,
   #notities-opslaan-knop,
   .chat-composer,
-  #verwijder-knop {
+  .dossier-verwijder-link {
     display: none !important;
   }
   .print-only { display: block !important; }
@@ -876,8 +916,7 @@ fieldset.header-keuze legend { font-size: 13.5px; font-weight: 700; color: #4a4a
     border-bottom: 1px solid #d8d8d4;
     padding-bottom: 10px;
   }
-  .dossier-grid { display: block !important; }
-  .dossier-kolom-hoofd, .dossier-kolom-zijkant { display: block !important; }
+  .dossier-rij-tweeup { display: block !important; }
   .dossier-sectie { border: none !important; box-shadow: none !important; padding: 0 0 18px !important; break-inside: avoid; }
   body { background: var(--og-white) !important; }
   .beheer-main { padding: 0 !important; max-width: none !important; }

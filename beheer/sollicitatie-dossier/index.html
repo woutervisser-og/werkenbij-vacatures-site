@@ -34,6 +34,7 @@
 </div>
 
 <main class="beheer-main">
+  <a href="/beheer/sollicitaties" class="dossier-terug-link"><svg class="icoon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>Terug naar sollicitaties</a>
   <div class="beheer-header-rij">
     <div>
       <h1 id="dossier-naam">Kandidaatdossier</h1>
@@ -48,68 +49,60 @@
 
   <div id="dossier-inhoud" hidden>
     <div class="print-only-kop">OG Clean Fuels &middot; Kandidaatdossier &middot; geëxporteerd op <span id="print-datum"></span></div>
-    <div class="dossier-grid">
-      <div class="dossier-kolom-hoofd">
-        <section class="dossier-sectie">
-          <h2 class="dossier-sectie-kop"><svg class="icoon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>Status</h2>
-          <div class="dossier-status-rij">
-            <select id="status-select"></select>
-            <span id="aging-indicator"></span>
-          </div>
-          <p class="print-only" id="print-status-tekst"></p>
-        </section>
 
-        <section class="dossier-sectie">
-          <h2 class="dossier-sectie-kop"><svg class="icoon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Notities</h2>
-          <div class="rte-werkbalk" id="notities-werkbalk">
-            <button type="button" data-cmd="bold" title="Vet"><b>V</b></button>
-            <button type="button" data-cmd="italic" title="Cursief"><i>C</i></button>
-            <button type="button" data-cmd="underline" title="Onderstreept"><u>O</u></button>
-            <button type="button" data-cmd="insertUnorderedList" title="Opsomming">&bull; Lijst</button>
-            <button type="button" data-cmd="insertOrderedList" title="Genummerde lijst">1. Lijst</button>
-          </div>
-          <div id="notities-veld" class="rte-veld" contenteditable="true" data-placeholder="Interne aantekeningen over deze kandidaat..."></div>
-          <button type="button" class="btn btn-klein" id="notities-opslaan-knop">Notities opslaan</button>
-        </section>
-
-        <section class="dossier-sectie">
-          <h2 class="dossier-sectie-kop"><svg class="icoon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Tijdlijn</h2>
-          <div id="tijdlijn"></div>
-        </section>
+    <div class="dossier-detailbalk">
+      <div class="dossier-detailbalk-contact">
+        <span id="dossier-email"></span>
+        <span id="dossier-telefoon"></span>
       </div>
-
-      <div class="dossier-kolom-zijkant">
-        <section class="dossier-sectie">
-          <h2 class="dossier-sectie-kop"><svg class="icoon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>Contact</h2>
-          <p id="dossier-email"></p>
-          <p id="dossier-telefoon"></p>
-        </section>
-
-        <section class="dossier-sectie">
-          <h2 class="dossier-sectie-kop">Motivatie</h2>
-          <p id="dossier-motivatie" class="dossier-motivatie"></p>
-        </section>
-
-        <section class="dossier-sectie">
-          <h2 class="dossier-sectie-kop"><svg class="icoon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Documenten</h2>
-          <div class="bijlagen-links" id="dossier-bijlagen"></div>
-        </section>
-
-        <section class="dossier-sectie" id="afdelingshoofd-reacties-sectie">
-          <h2 class="dossier-sectie-kop"><svg class="icoon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z"/></svg>Gesprek met leidinggevende</h2>
-          <div id="afdelingshoofd-gepind" class="chat-gepind" hidden></div>
-          <div id="afdelingshoofd-reacties" class="chat-log"></div>
-          <div class="chat-composer">
-            <textarea id="reactie-tekst" class="chat-composer-veld" rows="1" placeholder="Reageren..."></textarea>
-            <button type="button" class="chat-composer-verzend" id="reactie-opslaan-knop" aria-label="Reactie plaatsen"><svg class="icoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22 11 13 2 9z"/></svg></button>
-          </div>
-        </section>
-
-        <section class="dossier-sectie">
-          <button type="button" class="btn btn-klein btn-gevaar" id="verwijder-knop"><svg class="icoon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Sollicitatie verwijderen</button>
-        </section>
+      <div class="dossier-detailbalk-status">
+        <select id="status-select"></select>
+        <span id="aging-indicator"></span>
       </div>
+      <p class="print-only" id="print-status-tekst"></p>
     </div>
+
+    <section class="dossier-sectie">
+      <h2 class="dossier-sectie-kop">Motivatie</h2>
+      <p id="dossier-motivatie" class="dossier-motivatie"></p>
+    </section>
+
+    <section class="dossier-sectie">
+      <h2 class="dossier-sectie-kop"><svg class="icoon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Documenten</h2>
+      <div id="dossier-bijlagen"></div>
+    </section>
+
+    <div class="dossier-rij-tweeup">
+      <section class="dossier-sectie">
+        <h2 class="dossier-sectie-kop"><svg class="icoon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Notities</h2>
+        <div class="rte-werkbalk" id="notities-werkbalk">
+          <button type="button" data-cmd="bold" title="Vet"><b>V</b></button>
+          <button type="button" data-cmd="italic" title="Cursief"><i>C</i></button>
+          <button type="button" data-cmd="underline" title="Onderstreept"><u>O</u></button>
+          <button type="button" data-cmd="insertUnorderedList" title="Opsomming">&bull; Lijst</button>
+          <button type="button" data-cmd="insertOrderedList" title="Genummerde lijst">1. Lijst</button>
+        </div>
+        <div id="notities-veld" class="rte-veld" contenteditable="true" data-placeholder="Interne aantekeningen over deze kandidaat..."></div>
+        <button type="button" class="btn btn-klein" id="notities-opslaan-knop">Notities opslaan</button>
+      </section>
+
+      <section class="dossier-sectie" id="afdelingshoofd-reacties-sectie">
+        <h2 class="dossier-sectie-kop"><svg class="icoon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z"/></svg>Gesprek met leidinggevende</h2>
+        <div id="afdelingshoofd-gepind" class="chat-gepind" hidden></div>
+        <div id="afdelingshoofd-reacties" class="chat-log"></div>
+        <div class="chat-composer">
+          <textarea id="reactie-tekst" class="chat-composer-veld" rows="1" placeholder="Reageren..."></textarea>
+          <button type="button" class="chat-composer-verzend" id="reactie-opslaan-knop" aria-label="Reactie plaatsen"><svg class="icoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22 11 13 2 9z"/></svg></button>
+        </div>
+      </section>
+    </div>
+
+    <section class="dossier-sectie">
+      <h2 class="dossier-sectie-kop"><svg class="icoon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Tijdlijn</h2>
+      <div id="tijdlijn"></div>
+    </section>
+
+    <button type="button" class="dossier-verwijder-link" id="verwijder-knop"><svg class="icoon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Sollicitatie verwijderen</button>
   </div>
 
   <div class="beheer-leeg" id="leeg-status">Dossier laden...</div>
@@ -247,6 +240,56 @@
     return null;
   }
 
+  function maakDownloadKnop(url) {
+    const knop = document.createElement("a");
+    knop.className = "btn btn-klein btn-secundair";
+    knop.href = url;
+    knop.innerHTML = icoonSvg("download") + "Downloaden";
+    return knop;
+  }
+
+  // CV: altijd meteen zichtbaar, inclusief voorvertoning — het belangrijkste
+  // document, geen klik waard.
+  function maakBijlageRij(label, bestandsnaam, url) {
+    const rij = document.createElement("div");
+    rij.className = "bijlage-rij";
+    const naam = document.createElement("span");
+    naam.className = "bijlage-rij-naam";
+    naam.innerHTML = icoonSvg("bestand") + `${label} — ${bestandsnaam || "onbekend bestand"}`;
+    rij.appendChild(naam);
+    rij.appendChild(maakDownloadKnop(url));
+    return rij;
+  }
+
+  // Motivatiebrief: ingeklapt totdat je 'm opent (minder vaak nodig dan de
+  // CV). De voorvertoning wordt pas dan opgehaald/omgezet (lazy), niet al
+  // bij het laden van het dossier — scheelt een onnodige fetch/mammoth-
+  // conversie als niemand 'm toch opent.
+  function maakBijlageDetails(label, bestandsnaam, url) {
+    const details = document.createElement("details");
+    details.className = "bijlage-details";
+
+    const samenvatting = document.createElement("summary");
+    samenvatting.className = "bijlage-samenvatting";
+    const naam = document.createElement("span");
+    naam.innerHTML = icoonSvg("bestand") + `${label} — ${bestandsnaam || "onbekend bestand"}`;
+    samenvatting.appendChild(naam);
+    const downloadKnop = maakDownloadKnop(url);
+    downloadKnop.addEventListener("click", event => event.stopPropagation());
+    samenvatting.appendChild(downloadKnop);
+    details.appendChild(samenvatting);
+
+    let geladen = false;
+    details.addEventListener("toggle", () => {
+      if (!details.open || geladen) return;
+      geladen = true;
+      const voorvertoning = maakBijlageVoorvertoning(url, bestandsnaam);
+      if (voorvertoning) details.appendChild(voorvertoning);
+    });
+
+    return details;
+  }
+
   // Eenvoudige rich-text-werkbalk op basis van execCommand: geen externe
   // editor-library nodig voor iets simpels als vet/cursief/lijsten in een
   // intern notitieveld.
@@ -325,26 +368,15 @@
     const bijlagenWrap = document.getElementById("dossier-bijlagen");
     bijlagenWrap.innerHTML = "";
     const cvUrl = "/api/sollicitatiebeheer/" + encodeURIComponent(sollicitatie.id) + "/bijlage?veld=cv";
-    const cvLink = document.createElement("a");
-    cvLink.className = "btn btn-klein btn-secundair";
-    cvLink.href = cvUrl;
-    cvLink.innerHTML = icoonSvg("download") + "CV downloaden";
-    bijlagenWrap.appendChild(cvLink);
-    const cvVoorvertoning = maakBijlageVoorvertoning(cvUrl, sollicitatie.cvOorspronkelijkeNaam || sollicitatie.cvNaam);
+    const cvNaam = sollicitatie.cvOorspronkelijkeNaam || sollicitatie.cvNaam;
+    bijlagenWrap.appendChild(maakBijlageRij("CV", cvNaam, cvUrl));
+    const cvVoorvertoning = maakBijlageVoorvertoning(cvUrl, cvNaam);
     if (cvVoorvertoning) bijlagenWrap.appendChild(cvVoorvertoning);
 
     if (sollicitatie.motivatiebriefNaam) {
       const briefUrl = "/api/sollicitatiebeheer/" + encodeURIComponent(sollicitatie.id) + "/bijlage?veld=motivatiebrief";
-      const briefLink = document.createElement("a");
-      briefLink.className = "btn btn-klein btn-secundair";
-      briefLink.href = briefUrl;
-      briefLink.innerHTML = icoonSvg("download") + "Motivatiebrief downloaden";
-      bijlagenWrap.appendChild(briefLink);
-      const briefVoorvertoning = maakBijlageVoorvertoning(
-        briefUrl,
-        sollicitatie.motivatiebriefOorspronkelijkeNaam || sollicitatie.motivatiebriefNaam
-      );
-      if (briefVoorvertoning) bijlagenWrap.appendChild(briefVoorvertoning);
+      const briefNaam = sollicitatie.motivatiebriefOorspronkelijkeNaam || sollicitatie.motivatiebriefNaam;
+      bijlagenWrap.appendChild(maakBijlageDetails("Motivatiebrief", briefNaam, briefUrl));
     }
 
     // 1 dropdown, 3 duidelijk gescheiden groepen (optgroup): "Fase" voor de
@@ -536,6 +568,37 @@
       });
   }
 
+  // Maximaal de 5 meest recente wijzigingen direct zichtbaar, de rest pas
+  // na een klik op "Toon alles" — bij een lange geschiedenis hoefde je
+  // anders voorbij een lange lijst te scrollen om bij de rest van het
+  // dossier te komen.
+  const TIJDLIJN_MAX_ZICHTBAAR = 5;
+
+  function maakTijdlijnItem(entry) {
+    const item = document.createElement("div");
+    item.className = "tijdlijn-item";
+
+    const stip = document.createElement("span");
+    stip.className = "tijdlijn-stip";
+    item.appendChild(stip);
+
+    const inhoud = document.createElement("div");
+    inhoud.className = "tijdlijn-inhoud";
+    const omschrijving = entry.from
+      ? `${FASE_LABELS[entry.from] || entry.from} → ${FASE_LABELS[entry.to] || entry.to}`
+      : `Sollicitatie ingediend (${FASE_LABELS[entry.to] || entry.to})`;
+    const omschrijvingEl = document.createElement("strong");
+    omschrijvingEl.textContent = omschrijving;
+    inhoud.appendChild(omschrijvingEl);
+    inhoud.appendChild(document.createElement("br"));
+    const metaEl = document.createElement("span");
+    metaEl.className = "tijdlijn-meta";
+    metaEl.textContent = `${formatteerDatum(entry.timestamp)} · door ${entry.user || "onbekend"}`;
+    inhoud.appendChild(metaEl);
+    item.appendChild(inhoud);
+    return item;
+  }
+
   function renderTijdlijn(history, ingediendOp) {
     const container = document.getElementById("tijdlijn");
     container.innerHTML = "";
@@ -544,31 +607,21 @@
       return;
     }
     // Nieuwste eerst, als een activiteiten-feed.
-    [...history].reverse().forEach(entry => {
-      const item = document.createElement("div");
-      item.className = "tijdlijn-item";
+    const omgekeerd = [...history].reverse();
+    omgekeerd.slice(0, TIJDLIJN_MAX_ZICHTBAAR).forEach(entry => container.appendChild(maakTijdlijnItem(entry)));
 
-      const stip = document.createElement("span");
-      stip.className = "tijdlijn-stip";
-      item.appendChild(stip);
-
-      const inhoud = document.createElement("div");
-      inhoud.className = "tijdlijn-inhoud";
-      const omschrijving = entry.from
-        ? `${FASE_LABELS[entry.from] || entry.from} → ${FASE_LABELS[entry.to] || entry.to}`
-        : `Sollicitatie ingediend (${FASE_LABELS[entry.to] || entry.to})`;
-      const omschrijvingEl = document.createElement("strong");
-      omschrijvingEl.textContent = omschrijving;
-      inhoud.appendChild(omschrijvingEl);
-      inhoud.appendChild(document.createElement("br"));
-      const metaEl = document.createElement("span");
-      metaEl.className = "tijdlijn-meta";
-      metaEl.textContent = `${formatteerDatum(entry.timestamp)} · door ${entry.user || "onbekend"}`;
-      inhoud.appendChild(metaEl);
-      item.appendChild(inhoud);
-
-      container.appendChild(item);
-    });
+    if (omgekeerd.length > TIJDLIJN_MAX_ZICHTBAAR) {
+      const rest = omgekeerd.slice(TIJDLIJN_MAX_ZICHTBAAR);
+      const meerKnop = document.createElement("button");
+      meerKnop.type = "button";
+      meerKnop.className = "tijdlijn-meer-knop";
+      meerKnop.textContent = `Toon alle ${omgekeerd.length} wijzigingen`;
+      meerKnop.addEventListener("click", () => {
+        rest.forEach(entry => container.insertBefore(maakTijdlijnItem(entry), meerKnop));
+        meerKnop.remove();
+      });
+      container.appendChild(meerKnop);
+    }
   }
 
   function wijzigStatus(id, status) {
