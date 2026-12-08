@@ -12,7 +12,7 @@
 
 <div class="beheer-topbar">
   <div class="beheer-topbar-merk">
-    <a href="/beheer/index.html" class="logo" aria-label="OG Clean Fuels beheer, naar het overzicht">
+    <a href="/beheer" class="logo" aria-label="OG Clean Fuels beheer, naar het overzicht">
       <span class="logo-afbeelding-wrap">
         <img class="logo-afbeelding logo-afbeelding-kleur" src="/images/logo/og-logo-kleur.png" alt="OG Clean Fuels">
       </span>
@@ -23,9 +23,9 @@
 </div>
 
 <nav class="beheer-nav">
-  <a href="/beheer/index.html" class="beheer-nav-link">Vacatures</a>
-  <a href="/beheer/sollicitaties.html" class="beheer-nav-link beheer-nav-actief">Sollicitaties</a>
-  <a href="/beheer/afdelingshoofden.html" class="beheer-nav-link">Leidinggevenden</a>
+  <a href="/beheer" class="beheer-nav-link">Vacatures</a>
+  <a href="/beheer/sollicitaties" class="beheer-nav-link beheer-nav-actief">Sollicitaties</a>
+  <a href="/beheer/afdelingshoofden" class="beheer-nav-link">Leidinggevenden</a>
 </nav>
 
 <div class="beheer-geen-toegang">
@@ -237,7 +237,7 @@
         return response.json();
       })
       .then(sollicitatie => {
-        location.href = "/beheer/sollicitatie-dossier.html?id=" + encodeURIComponent(sollicitatie.id);
+        location.href = "/beheer/sollicitatie-dossier?id=" + encodeURIComponent(sollicitatie.id);
       })
       .catch(error => {
         opslaanKnop.disabled = false;

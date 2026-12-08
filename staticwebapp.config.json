@@ -23,7 +23,7 @@
     },
     {
       "route": "/afdelingshoofd",
-      "rewrite": "/afdelingshoofd/sollicitaties.html",
+      "rewrite": "/afdelingshoofd/sollicitaties/index.html",
       "allowedRoles": [
         "authenticated"
       ]
@@ -36,7 +36,7 @@
     },
     {
       "route": "/leidinggevende",
-      "rewrite": "/afdelingshoofd/sollicitaties.html",
+      "rewrite": "/afdelingshoofd/sollicitaties/index.html",
       "allowedRoles": [
         "authenticated"
       ]

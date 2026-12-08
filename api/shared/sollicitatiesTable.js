@@ -221,8 +221,8 @@ function werkdagenTussen(vanafIso, totIso) {
 // al een reactie van een afdelingshoofd is binnengekomen sinds dat moment.
 // Werkt op de ruwe Table-entity (BeoordelenTick heeft geen DTO nodig,
 // scheelt onnodig heen-en-weer parsen). De clientkant (kaartkleur in
-// beheer/sollicitaties.html, tijdsindicatie in
-// afdelingshoofd/sollicitaties.html) herhaalt dezelfde berekening op de
+// beheer/sollicitaties, tijdsindicatie in
+// afdelingshoofd/sollicitaties) herhaalt dezelfde berekening op de
 // DTO-vorm (al geparste arrays i.p.v. JSON-strings) — bewust gedupliceerd,
 // zelfde patroon als formatteerDatum().
 function werkdagenWachtendOpBeoordeling(entity) {

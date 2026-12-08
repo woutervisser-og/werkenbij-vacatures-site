@@ -1,1 +1,8 @@
 node_modules/
+
+# Door scripts/generate-vacatures/generate.js gegenereerd bij elke deploy
+# (zelfde build-artefact-status als de gegenereerde vacature-pagina's
+# zelf, die om dezelfde reden ook niet getrackt worden).
+/sitemap.xml
+/robots.txt
+
