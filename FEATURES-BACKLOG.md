@@ -127,8 +127,8 @@ de tag-in-chat-feature uit een eerdere ronde (nog steeds on hold).
    Omgevingsvariabelen (niet "Configuratie", die is in de nieuwere Azure-
    portal apart verplaatst). `verstuurMail()` is hiermee actief: de
    bevestigingsmail bij een nieuwe sollicitatie (PR #106) verstuurt nu
-   echt. **Nog te testen**: een proefsollicitatie indienen en checken of
-   de mail aankomt.
+   echt. **Getest door Wouter (8 dec)**: proefsollicitatie ingediend,
+   bevestigingsmail is aangekomen.
 
 Mail-infrastructuur is hiermee end-to-end gereed, op punt 2 (forward naar
 Iska) na, die nog niet bevestigd is. Dit ontgrendelt nu ook de
