@@ -66,6 +66,13 @@ module.exports = async function (context, req) {
           naar: input.status,
           gebruiker: huidigeGebruiker(req)
         });
+        // Bij (opnieuw) op Beoordelen zetten: meldingsvlaggen resetten,
+        // zodat BeoordelenTick de initiële mail + 9-werkdagen-herinnering
+        // opnieuw vanaf nul telt (zie werkdagenWachtendOpBeoordeling).
+        if (input.status === "beoordelen") {
+          bijgewerkt.beoordelenInitieelGemeldOp = "";
+          bijgewerkt.beoordelenHerinneringGemeldOp = "";
+        }
       }
     }
     if (heeftNotities) {

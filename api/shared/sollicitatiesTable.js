@@ -12,7 +12,7 @@ const PARTITION_KEY = "sollicitatie";
 // allemaal vanuit elke fase bereikbaar (geen vaste "volgende stap" in de
 // lijn). Expliciet opgebouwd i.p.v. met .slice(), zodat de indeling niet
 // van de array-volgorde afhangt.
-const BORD_FASES = ["nieuw", "screening", "eerste_gesprek", "tweede_gesprek", "aanbod", "aangenomen"];
+const BORD_FASES = ["nieuw", "screening", "beoordelen", "eerste_gesprek", "tweede_gesprek", "aanbod", "aangenomen"];
 // Bewust GEEN exit-status: een sollicitatie "on hold" is niet afgerond,
 // kan altijd terug de actieve lijn in, en valt dus niet onder de AVG-
 // bewaartermijn hieronder (die alleen EXIT_STATUSSEN raakt).
@@ -29,6 +29,14 @@ const ALLOWED_STATUSSEN = [...BORD_FASES, ON_HOLD_STATUS, ...EXIT_STATUSSEN];
 // standaard voor alle landen (Duitsland is de strengste, dus die geldt nu
 // overal).
 const BEWAARTERMIJN_DAGEN = 183;
+
+// Drempel voor "Beoordelen": vanaf hoeveel werkdagen zonder reactie van de
+// leidinggevende een kandidaat als "rood"/urgent geldt, en wanneer de
+// herinneringsmail verstuurd wordt (zie BeoordelenTick) — 1 plek voor
+// beide, met opzet dezelfde drempel (besloten met Wouter, 8 dec).
+// Feestdagen worden bewust genegeerd, alleen weekenden tellen niet mee
+// (zie werkdagenTussen); bekende beperking, zie FEATURES-BACKLOG.md.
+const BEOORDELEN_WERKDAGEN_DREMPEL = 9;
 
 let tableClientPromise;
 
@@ -186,6 +194,53 @@ function laatsteWijzigingTijdstip(dto) {
   return dto.ingediendOp;
 }
 
+function isWeekendDag(datum) {
+  const dag = datum.getDay();
+  return dag === 0 || dag === 6;
+}
+
+// Telt het aantal werkdagen (ma-vr) tussen 2 tijdstippen. Feestdagen tellen
+// bewust mee als gewone werkdag (niet overgeslagen) — bekende, geaccepteerde
+// beperking, zie FEATURES-BACKLOG.md.
+function werkdagenTussen(vanafIso, totIso) {
+  const cursor = new Date(vanafIso);
+  cursor.setHours(0, 0, 0, 0);
+  const eind = new Date(totIso);
+  eind.setHours(0, 0, 0, 0);
+  let werkdagen = 0;
+  while (cursor < eind) {
+    cursor.setDate(cursor.getDate() + 1);
+    if (!isWeekendDag(cursor)) werkdagen++;
+  }
+  return werkdagen;
+}
+
+// Hoeveel werkdagen wacht deze sollicitatie al op een reactie van de
+// leidinggevende sinds de status voor het laatst naar "beoordelen" is
+// gezet? Geeft null als de status niet (meer) "beoordelen" is, of als er
+// al een reactie van een afdelingshoofd is binnengekomen sinds dat moment.
+// Werkt op de ruwe Table-entity (BeoordelenTick heeft geen DTO nodig,
+// scheelt onnodig heen-en-weer parsen). De clientkant (kaartkleur in
+// beheer/sollicitaties.html, tijdsindicatie in
+// afdelingshoofd/sollicitaties.html) herhaalt dezelfde berekening op de
+// DTO-vorm (al geparste arrays i.p.v. JSON-strings) — bewust gedupliceerd,
+// zelfde patroon als formatteerDatum().
+function werkdagenWachtendOpBeoordeling(entity) {
+  if (entity.status !== "beoordelen") return null;
+
+  const history = JSON.parse(entity.statusHistoryJson || "[]");
+  const beoordelenSinds = [...history].reverse().find(entry => entry.to === "beoordelen");
+  if (!beoordelenSinds) return null;
+
+  const reacties = JSON.parse(entity.reactiesJson || "[]");
+  const afdelingshoofdHeeftGereageerd = reacties.some(
+    reactie => reactie.rol === "afdelingshoofd" && reactie.timestamp > beoordelenSinds.timestamp
+  );
+  if (afdelingshoofdHeeftGereageerd) return null;
+
+  return werkdagenTussen(beoordelenSinds.timestamp, new Date().toISOString());
+}
+
 // Afdelingshoofden lezen mee ("inlezen op een kandidaat"), maar krijgen
 // niet HR's interne notities en niet wie dit eventueel handmatig heeft
 // toegevoegd te zien — dat is bewust HR-only, los van de afdelingsscope.
@@ -205,6 +260,7 @@ module.exports = {
   ON_HOLD_STATUS,
   EXIT_STATUSSEN,
   BEWAARTERMIJN_DAGEN,
+  BEOORDELEN_WERKDAGEN_DREMPEL,
   getSollicitatiesTableClient,
   toEntity,
   toSollicitatieDto,
@@ -212,5 +268,7 @@ module.exports = {
   metNieuweStatusHistory,
   metNieuweReactie,
   metGewijzigdePin,
-  laatsteWijzigingTijdstip
+  laatsteWijzigingTijdstip,
+  werkdagenTussen,
+  werkdagenWachtendOpBeoordeling
 };
