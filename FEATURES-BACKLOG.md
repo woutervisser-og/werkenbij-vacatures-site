@@ -117,15 +117,17 @@ de tag-in-chat-feature uit een eerdere ronde (nog steeds on hold).
    IT-partner (4 dec). **Let op, door IT-partner zelf gemeld**: deze
    permissie staat nu tenant-breed, de app mag hiermee namens elke
    mailbox mail versturen totdat stap 4 is uitgevoerd.
-4. **In uitvoering**: die `Mail.Send`-permissie beperken tot alléén
-   `recruitment@ogcleanfuels.com`. **Besloten (4 dec)**: via "RBAC for
-   Applications" (`New-ManagementScope` + `New-ManagementRoleAssignment`),
-   niet via de oudere "Application Access Policy"
-   (`New-ApplicationAccessPolicy`) — die laatste is door Microsoft zelf
-   als legacy gemarkeerd en wordt uitgefaseerd. Bewust gekozen met het
-   oog op meer vergelijkbare mechanismen in de toekomst (meerdere
-   apps/mailboxen). Exacte PowerShell-commando's zijn aangeleverd aan
-   Wouter (4 dec), nog uit te voeren door de IT-partner.
+4. ~~`Mail.Send`-permissie beperken tot alléén `recruitment@ogcleanfuels.com`~~
+   ✅ Afgerond door IT-partner (8 dec), via "RBAC for Applications", zoals
+   besloten op 4 dec (de oudere "Application Access Policy" is door
+   Microsoft zelf als legacy gemarkeerd). IT-partner bevestigt dat de app
+   nu alleen nog bij `recruitment@ogcleanfuels.com` kan.
+5. Azure Application Setting `MAIL_AFZENDER` zetten op
+   `recruitment@ogcleanfuels.com` (Static Web App → Configuratie). Dit
+   kan Wouter zelf, geen Exchange-rechten voor nodig. Zodra dit staat
+   wordt `verstuurMail()` in de code daadwerkelijk actief (tot die tijd
+   faalt hij stil, zie `api/shared/mail.js`) en gaat de bevestigingsmail
+   bij een nieuwe sollicitatie (PR #106) echt verzenden.
 5. Zodra stap 4 bevestigd is: Azure Application Setting `MAIL_AFZENDER`
    zetten op `recruitment@ogcleanfuels.com` (Static Web App →
    Configuratie). Pas dan wordt `verstuurMail()` in de code daadwerkelijk
