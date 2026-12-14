@@ -216,20 +216,28 @@ table.beheer-tabel th.sorteer-actief { color: var(--og-orange-dark); }
 .beheer-titel-link { color: inherit; font-weight: 600; text-decoration: none; }
 .beheer-titel-link:hover { color: var(--og-orange-dark); text-decoration: underline; }
 
-/* "Nieuw"-badge: deze sollicitatie is nog niet geopend door HR. */
-.badge-nieuw {
+/* Statusbadges: "Ongelezen" (dossier nog nooit door HR geopend) en
+   "Ongelezen reactie" (al eerder geopend, maar de leidinggevende heeft
+   daarna gereageerd en HR heeft dat nog niet gezien). De enige 2 signalen
+   die om aandacht vragen — bewust opvallender dan de oude "Nieuw"-badge,
+   nu de aging-/tegelkleur-logica elders is vervallen (werd onnodig
+   complex naast deze 2 badges, besloten met Wouter 14 dec). */
+.badge-ongelezen,
+.badge-ongelezen-reactie {
   display: inline-block;
-  margin-left: 7px;
-  padding: 1px 7px;
-  font-size: 10.5px;
+  margin-left: 8px;
+  padding: 3px 9px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.03em;
   text-transform: uppercase;
   color: var(--og-white);
-  background: var(--og-orange);
   border-radius: 999px;
   vertical-align: 1px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
 }
+.badge-ongelezen { background: var(--og-orange); }
+.badge-ongelezen-reactie { background: #b3261e; }
 
 .beheer-subtitel { font-size: 14px; color: #767672; margin-top: 4px; }
 .beheer-subtitel a { color: var(--og-orange-dark); font-weight: 600; text-decoration: none; }
@@ -303,8 +311,33 @@ body.geen-toegang .beheer-geen-toegang { display: block; }
 .werkgebied-keuzes { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 10px 12px; border: 1px solid #d8d8d4; border-radius: 8px; background: var(--og-white); }
 .werkgebied-keuzes label { font-size: 14.5px; font-weight: 400; display: flex; align-items: center; gap: 6px; }
 
-/* Korte uitleg onder een instellingen-veld (beheer/instellingen) */
-.instellingen-uitleg { font-size: 12.5px; color: #767672; line-height: 1.4; }
+/* Uitleg per instellingen-veld (beheer/instellingen): een klein,
+   klikbaar info-icoon i.p.v. altijd-zichtbare tekst onder elk veld, zodat
+   het formulier rustig oogt en de uitleg er toch meteen bij is. Native
+   <details> regelt alleen het open/dicht-klappen van het icoon; de
+   uitlegtekst zelf is een gewone paragraaf ernaast (zie JS), die bij het
+   openen gewoon de volle veldbreedte als tekstblokje inneemt i.p.v. als
+   zwevend popovertje over de rand te kunnen lopen. */
+.instellingen-label-rij { display: flex; align-items: center; gap: 6px; }
+.instellingen-info summary {
+  display: flex;
+  cursor: pointer;
+  color: #a3a39e;
+  list-style: none;
+}
+.instellingen-info summary::-webkit-details-marker { display: none; }
+.instellingen-info summary:hover,
+.instellingen-info[open] summary { color: var(--og-orange-dark); }
+.instellingen-info-tekst {
+  margin: -2px 0 0;
+  padding: 8px 10px;
+  background: #f7f7f5;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: #4a4a4a;
+  line-height: 1.4;
+}
 
 /* Oranje focus-ring op formuliervelden i.p.v. de standaard blauwe
    browser-outline: herkenbare huisstijl-styling bij interactie. */
@@ -557,17 +590,12 @@ fieldset.header-keuze legend { font-size: 13.5px; font-weight: 700; color: #4a4a
 .kanban-kaart-vacature { font-size: 13px; color: #767672; }
 .kanban-kaart-meta { display: flex; align-items: center; font-size: 12.5px; color: #55554f; }
 
-/* Tegelkleur i.p.v. het kleine bolletje: bij "Beoordelen" reactie-
-   afhankelijk (groen = al gereageerd, oranje/rood = wachtend op de
-   leidinggevende), bij de rest van het bord de generieke aging-logica
-   (tijd sinds laatste statuswijziging). Zie kaartKleurKlasse() in
-   beheer/sollicitaties.html. */
-.kanban-kaart-groen { background: #EAF6EC; border-color: rgba(19, 165, 56, 0.35); }
-.kanban-kaart-oranje { background: #FFF4E3; border-color: rgba(241, 135, 0, 0.35); }
-.kanban-kaart-rood { background: #FBEAE9; border-color: rgba(179, 38, 30, 0.4); }
-
-/* Zelfde 3 standen, als rij-kleur op het leidinggevende-scherm
-   (afdelingshoofd/sollicitaties.html), alleen voor Beoordelen-rijen. */
+/* Rij-kleur op het leidinggevende-scherm (afdelingshoofd/sollicitaties),
+   alleen voor Beoordelen-rijen — dit is de enige plek waar deze
+   kleurcodering nog gebruikt wordt, bewust niet meegenomen toen de
+   tegelkleur/aging-logica aan de HR-kant verviel (besloten met Wouter,
+   14 dec): dit is de leidinggevende's eigen urgentiesignaal, los van
+   HR's ongelezen-badges. */
 .beoordelen-rij-groen { background: #EAF6EC; }
 .beoordelen-rij-oranje { background: #FFF4E3; }
 .beoordelen-rij-rood { background: #FBEAE9; }
@@ -589,15 +617,9 @@ fieldset.header-keuze legend { font-size: 13.5px; font-weight: 700; color: #4a4a
 .kaart-actie-knop-icoon { padding: 5px; width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; }
 .kaart-actie-knop-icoon .icoon { margin-right: 0; }
 
-/* Aging-indicator: groen <3 dagen, oranje 3-7 dagen, rood >7 dagen sinds
-   de laatste statuswijziging (of het indienen, als er nog geen wijziging
-   is geweest). */
-.aging { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #55554f; }
-.aging-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
-.aging-groen { background: var(--og-green); }
-.aging-oranje { background: var(--og-orange); }
-.aging-rood { background: #b3261e; }
-.aging-onbekend { background: #b7b7b1; }
+/* Tijd sinds de laatste statuswijziging (of het indienen, als er nog
+   geen wijziging is geweest) — platte tekst, geen kleur (meer). */
+.wijziging-tijdstip { font-size: 13px; color: #55554f; }
 
 .sollicitatie-rij-klikbaar { cursor: pointer; }
 .sollicitatie-rij-klikbaar:hover { background: var(--og-cream); }

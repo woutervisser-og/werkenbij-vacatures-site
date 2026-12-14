@@ -137,13 +137,6 @@
   // ingetrokken), elk met een eigen lijst (zie "Afgewezen"/"Archief"
   // hieronder), bereikbaar vanuit elke fase, geen bordkolom.
   const BORD_FASES = ["nieuw", "screening", "beoordelen", "eerste_gesprek", "tweede_gesprek", "aanbod", "aangenomen"];
-  // Startwaarden totdat /api/instellingen is opgehaald (zie
-  // laadInstellingen hieronder) — HR stelt deze zelf in via
-  // beheer/instellingen, dit zijn alleen de terugvalwaarden voor de
-  // (korte) tijd voor de eerste render.
-  let BEOORDELEN_WERKDAGEN_DREMPEL = 9;
-  let AGING_GROEN_TOT_DAGEN = 3;
-  let AGING_ORANJE_TOT_DAGEN = 7;
   const FASE_LABELS = {
     nieuw: "Nieuw",
     screening: "Screening",
@@ -210,12 +203,6 @@
     if (isNaN(toen)) return null;
     return Math.floor((Date.now() - toen) / (1000 * 60 * 60 * 24));
   }
-  function agingKlasse(dagen) {
-    if (dagen === null) return "aging-onbekend";
-    if (dagen < AGING_GROEN_TOT_DAGEN) return "aging-groen";
-    if (dagen <= AGING_ORANJE_TOT_DAGEN) return "aging-oranje";
-    return "aging-rood";
-  }
   function agingTekst(dagen) {
     if (dagen === null) return "—";
     if (dagen === 0) return "Vandaag";
@@ -257,23 +244,6 @@
     return werkdagenTussen(beoordelenSinds.timestamp, new Date().toISOString());
   }
 
-  // Tegelkleur voor het hele bord: bij Beoordelen de reactie-afhankelijke
-  // logica (groen = al gereageerd, oranje/rood = wachtend), bij de rest
-  // van het bord de generieke aging-logica, alleen als volledige
-  // tegelkleur i.p.v. het kleine bolletje (zie ook de lijst-weergave,
-  // die het bolletje wel behoudt).
-  function kaartKleurKlasse(sollicitatie) {
-    if (sollicitatie.status === "beoordelen") {
-      const werkdagen = werkdagenWachtendOpBeoordeling(sollicitatie);
-      if (werkdagen === null) return "kanban-kaart-groen";
-      return werkdagen >= BEOORDELEN_WERKDAGEN_DREMPEL ? "kanban-kaart-rood" : "kanban-kaart-oranje";
-    }
-    const dagen = dagenSinds(laatsteWijzigingTijdstip(sollicitatie));
-    if (dagen === null) return "";
-    if (dagen < AGING_GROEN_TOT_DAGEN) return "kanban-kaart-groen";
-    if (dagen <= AGING_ORANJE_TOT_DAGEN) return "kanban-kaart-oranje";
-    return "kanban-kaart-rood";
-  }
   function kaartTijdTekst(sollicitatie) {
     if (sollicitatie.status === "beoordelen") {
       const werkdagen = werkdagenWachtendOpBeoordeling(sollicitatie);
@@ -282,27 +252,31 @@
     }
     return agingTekst(dagenSinds(laatsteWijzigingTijdstip(sollicitatie)));
   }
-  // "Nieuw": deze sollicitatie is nog nooit geopend geweest in het
-  // dossierscherm (zie gelezenOp, gezet door SollicitatieUpdate zodra het
-  // dossier wordt geladen). null als die er al is, zodat aanroepers
-  // zonder extra check kunnen appenden.
-  function maakNieuwBadge(sollicitatie) {
-    if (sollicitatie.gelezenOp) return null;
-    const badge = document.createElement("span");
-    badge.className = "badge-nieuw";
-    badge.textContent = "Nieuw";
-    return badge;
-  }
 
-  function maakAgingEl(sollicitatie) {
-    const dagen = dagenSinds(laatsteWijzigingTijdstip(sollicitatie));
-    const wrap = document.createElement("span");
-    wrap.className = "aging";
-    const dot = document.createElement("span");
-    dot.className = "aging-dot " + agingKlasse(dagen);
-    wrap.appendChild(dot);
-    wrap.appendChild(document.createTextNode(agingTekst(dagen)));
-    return wrap;
+  // Status-badge: "Ongelezen" (dossier nog nooit geopend, gelezenOp leeg)
+  // of "Ongelezen reactie" (al eerder geopend, maar de leidinggevende heeft
+  // daarna gereageerd — een reactie met rol "afdelingshoofd" van ná
+  // gelezenOp). Eigen reacties van HR tellen niet mee. Enige 2 statussen
+  // die om aandacht vragen; alle aging-/tegelkleur-logica is bewust
+  // vervallen (besloten met Wouter, 14 dec: werd onnodig complex naast
+  // deze 2 badges).
+  function maakStatusBadge(sollicitatie) {
+    const badge = document.createElement("span");
+    if (!sollicitatie.gelezenOp) {
+      badge.className = "badge-ongelezen";
+      badge.textContent = "Ongelezen";
+      return badge;
+    }
+    const reacties = sollicitatie.reacties || [];
+    const heeftOngelezenReactie = reacties.some(
+      r => r.rol === "afdelingshoofd" && r.timestamp > sollicitatie.gelezenOp
+    );
+    if (heeftOngelezenReactie) {
+      badge.className = "badge-ongelezen-reactie";
+      badge.textContent = "Ongelezen reactie";
+      return badge;
+    }
+    return null;
   }
 
   function laadSollicitaties() {
@@ -555,8 +529,6 @@
   function maakKanbanKaart(sollicitatie) {
     const kaart = document.createElement("div");
     kaart.className = "kanban-kaart";
-    const kleurKlasse = kaartKleurKlasse(sollicitatie);
-    if (kleurKlasse) kaart.classList.add(kleurKlasse);
     kaart.draggable = true;
     kaart.dataset.id = sollicitatie.id;
 
@@ -573,7 +545,7 @@
     const naam = document.createElement("div");
     naam.className = "kanban-kaart-naam";
     naam.textContent = `${sollicitatie.voornaam || ""} ${sollicitatie.achternaam || ""}`.trim() || "(onbekend)";
-    const kaartBadge = maakNieuwBadge(sollicitatie);
+    const kaartBadge = maakStatusBadge(sollicitatie);
     if (kaartBadge) naam.appendChild(kaartBadge);
     kaart.appendChild(naam);
 
@@ -651,7 +623,7 @@
 
     const naamCel = document.createElement("td");
     naamCel.textContent = `${sollicitatie.voornaam || ""} ${sollicitatie.achternaam || ""}`.trim() || "(onbekend)";
-    const lijstBadge = maakNieuwBadge(sollicitatie);
+    const lijstBadge = maakStatusBadge(sollicitatie);
     if (lijstBadge) naamCel.appendChild(lijstBadge);
     rij.appendChild(naamCel);
 
@@ -677,7 +649,8 @@
     rij.appendChild(datumCel);
 
     const agingCel = document.createElement("td");
-    agingCel.appendChild(maakAgingEl(sollicitatie));
+    agingCel.className = "wijziging-tijdstip";
+    agingCel.textContent = agingTekst(dagenSinds(laatsteWijzigingTijdstip(sollicitatie)));
     rij.appendChild(agingCel);
 
     const archiefCel = document.createElement("td");
@@ -728,7 +701,7 @@
 
     const naamCel = document.createElement("td");
     naamCel.textContent = `${sollicitatie.voornaam || ""} ${sollicitatie.achternaam || ""}`.trim() || "(onbekend)";
-    const exitBadge = maakNieuwBadge(sollicitatie);
+    const exitBadge = maakStatusBadge(sollicitatie);
     if (exitBadge) naamCel.appendChild(exitBadge);
     rij.appendChild(naamCel);
 
@@ -812,25 +785,9 @@
       });
   }
 
-  // Instellingen (drempels) ophalen vóór de eerste render, zodat de
-  // kaartkleuren direct kloppen i.p.v. met de standaardwaarden te
-  // starten en meteen daarna te "springen". Faalt dit (bv. nog geen
-  // rij in de tabel of een netwerkfout), dan blijven de standaardwaarden
-  // hierboven gewoon gelden.
-  function laadInstellingen() {
-    return fetch("/api/instellingen")
-      .then(response => response.json())
-      .then(instellingen => {
-        BEOORDELEN_WERKDAGEN_DREMPEL = instellingen.beoordelenWerkdagenDrempel;
-        AGING_GROEN_TOT_DAGEN = instellingen.agingGroenTotDagen;
-        AGING_ORANJE_TOT_DAGEN = instellingen.agingOranjeTotDagen;
-      })
-      .catch(() => {});
-  }
-
   // Standaard-weergave activeren en starten.
   document.querySelector('.weergave-knop[data-weergave="bord"]').classList.add("weergave-knop-actief");
-  laadInstellingen().then(laadSollicitaties);
+  laadSollicitaties();
 </script>
 
 </body>

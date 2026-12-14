@@ -16,8 +16,6 @@ const ROW_KEY = "instellingen";
 const STANDAARDWAARDEN = {
   beoordelenWerkdagenDrempel: 9,
   bewaartermijnDagen: 183,
-  agingGroenTotDagen: 3,
-  agingOranjeTotDagen: 7,
   maxBestandsgrootteMb: 5
 };
 
@@ -27,8 +25,6 @@ const STANDAARDWAARDEN = {
 const GRENZEN = {
   beoordelenWerkdagenDrempel: { min: 1, max: 60 },
   bewaartermijnDagen: { min: 30, max: 3650 },
-  agingGroenTotDagen: { min: 1, max: 60 },
-  agingOranjeTotDagen: { min: 1, max: 90 },
   maxBestandsgrootteMb: { min: 1, max: 50 }
 };
 
@@ -96,10 +92,6 @@ async function updateInstellingen(patch) {
       throw new Error(`${veld} moet een geheel getal zijn tussen ${min} en ${max}`);
     }
     nieuw[veld] = waarde;
-  }
-
-  if (nieuw.agingGroenTotDagen >= nieuw.agingOranjeTotDagen) {
-    throw new Error("agingGroenTotDagen moet kleiner zijn dan agingOranjeTotDagen");
   }
 
   const tableClient = await getInstellingenTableClient();

@@ -76,7 +76,7 @@
         <span class="dossier-infoblok-label">Status</span>
         <div class="dossier-infoblok-waarde dossier-infoblok-status-rij">
           <select id="status-select"></select>
-          <span id="aging-indicator"></span>
+          <span class="wijziging-tijdstip" id="aging-indicator"></span>
         </div>
       </div>
     </div>
@@ -148,12 +148,6 @@
     ingetrokken: "Ingetrokken door kandidaat"
   };
 
-  // Startwaarden totdat /api/instellingen is opgehaald (zie
-  // laadInstellingen hieronder) — HR stelt deze zelf in via
-  // beheer/instellingen.
-  let AGING_GROEN_TOT_DAGEN = 3;
-  let AGING_ORANJE_TOT_DAGEN = 7;
-
   const zoekParams = new URLSearchParams(location.search);
   const sollicitatieId = zoekParams.get("id");
 
@@ -201,12 +195,6 @@
     const toen = new Date(isoTimestamp).getTime();
     if (isNaN(toen)) return null;
     return Math.floor((Date.now() - toen) / (1000 * 60 * 60 * 24));
-  }
-  function agingKlasse(dagen) {
-    if (dagen === null) return "aging-onbekend";
-    if (dagen < AGING_GROEN_TOT_DAGEN) return "aging-groen";
-    if (dagen <= AGING_ORANJE_TOT_DAGEN) return "aging-oranje";
-    return "aging-rood";
   }
   function agingTekst(dagen) {
     if (dagen === null) return "—";
@@ -326,20 +314,10 @@
     });
   });
 
-  function laadInstellingen() {
-    return fetch("/api/instellingen")
-      .then(response => response.json())
-      .then(instellingen => {
-        AGING_GROEN_TOT_DAGEN = instellingen.agingGroenTotDagen;
-        AGING_ORANJE_TOT_DAGEN = instellingen.agingOranjeTotDagen;
-      })
-      .catch(() => {});
-  }
-
   if (!sollicitatieId) {
     document.getElementById("leeg-status").textContent = "Geen kandidaat opgegeven.";
   } else {
-    laadInstellingen().then(laadDossier);
+    laadDossier();
   }
 
   function laadDossier() {
@@ -355,7 +333,7 @@
           return;
         }
         toonDossier(sollicitatie);
-        if (!sollicitatie.gelezenOp) markeerGelezen(sollicitatie.id);
+        markeerGelezen(sollicitatie.id);
       })
       .catch(error => {
         document.getElementById("leeg-status").textContent = "Er ging iets mis bij het laden van dit dossier.";
@@ -363,10 +341,12 @@
       });
   }
 
-  // Zet gelezenOp zodra het dossier voor het eerst geopend wordt, zodat de
-  // "Nieuw"-badge in het sollicitatie-overzicht verdwijnt. Stil op de
-  // achtergrond, geen melding en geen her-render nodig: dit scherm toont de
-  // badge zelf niet.
+  // Werkt gelezenOp bij naar nu, bij ELKE keer dat dit dossier geopend
+  // wordt (niet alleen de eerste keer): zo weet het overzicht niet alleen
+  // "nooit geopend" (Ongelezen) maar ook "geopend, maar de leidinggevende
+  // heeft daarna gereageerd" (Ongelezen reactie). Stil op de achtergrond,
+  // geen melding en geen her-render nodig: dit scherm toont de badge zelf
+  // niet.
   function markeerGelezen(id) {
     fetch("/api/sollicitatiebeheer/" + encodeURIComponent(id), {
       method: "PUT",
@@ -458,9 +438,7 @@
     const history = sollicitatie.statusHistory || [];
     const laatsteTijdstip = history.length ? history[history.length - 1].timestamp : sollicitatie.ingediendOp;
     const dagen = dagenSinds(laatsteTijdstip);
-    const agingEl = document.getElementById("aging-indicator");
-    agingEl.className = "aging";
-    agingEl.innerHTML = `<span class="aging-dot ${agingKlasse(dagen)}"></span> ${agingTekst(dagen)}`;
+    document.getElementById("aging-indicator").textContent = agingTekst(dagen);
 
     document.getElementById("notities-veld").innerHTML = sollicitatie.notities || "";
     document.getElementById("notities-opslaan-knop").onclick = () => opslaanNotities(sollicitatie.id);
