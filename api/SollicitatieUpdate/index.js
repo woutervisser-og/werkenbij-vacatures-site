@@ -29,10 +29,12 @@ function sanitizeerNotities(html) {
 // statuswijziging (niet dezelfde status opnieuw opslaan) krijgt er ook
 // altijd een entry bij in statusHistory, de audit trail.
 //
-// markeerGelezen: gezet door het dossierscherm zodra iemand een
-// sollicitatie opent, zodat de "Nieuw"-badge in het overzicht verdwijnt.
-// Eenmaal gezet blijft het staan (niet opnieuw overschrijven), dit is
-// puur "heeft iemand 'm al geopend", geen laatst-bekeken-tijdstip.
+// markeerGelezen: gezet door het dossierscherm, bij ELKE keer dat iemand
+// een sollicitatie opent (niet alleen de eerste keer). gelezenOp is dus
+// een laatst-bekeken-tijdstip, niet alleen "ooit geopend": het overzicht
+// gebruikt dit zowel voor de "Ongelezen"-badge (gelezenOp nog leeg) als
+// voor "Ongelezen reactie" (een reactie van de leidinggevende ná de
+// laatste keer dat HR het dossier opende).
 module.exports = async function (context, req) {
   const id = context.bindingData.id;
   const input = req.body || {};
@@ -78,7 +80,7 @@ module.exports = async function (context, req) {
     if (heeftNotities) {
       bijgewerkt.notities = sanitizeerNotities(input.notities);
     }
-    if (heeftGelezen && !bestaand.gelezenOp) {
+    if (heeftGelezen) {
       bijgewerkt.gelezenOp = new Date().toISOString();
     }
 

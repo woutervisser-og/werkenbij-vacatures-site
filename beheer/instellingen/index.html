@@ -68,29 +68,6 @@
     <div class="form-rij">
       <div class="form-veld">
         <div class="instellingen-label-rij">
-          <label for="veld-aging-groen">Dagen "groen" (recent)</label>
-          <details class="instellingen-info">
-            <summary aria-label="Meer uitleg"><svg class="icoon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></summary>
-          </details>
-        </div>
-        <p class="instellingen-info-tekst" hidden>Tot dit aantal dagen sinds de laatste statuswijziging geldt een kandidaat als "recent" (groen), in sollicitatie-overzicht en dossier.</p>
-        <input type="number" id="veld-aging-groen" min="1" max="60" required>
-      </div>
-      <div class="form-veld">
-        <div class="instellingen-label-rij">
-          <label for="veld-aging-oranje">Dagen "oranje" (let op)</label>
-          <details class="instellingen-info">
-            <summary aria-label="Meer uitleg"><svg class="icoon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></summary>
-          </details>
-        </div>
-        <p class="instellingen-info-tekst" hidden>Tot dit aantal dagen geldt "let op" (oranje); daarna "rood". Moet groter zijn dan het aantal dagen voor "groen".</p>
-        <input type="number" id="veld-aging-oranje" min="1" max="90" required>
-      </div>
-    </div>
-
-    <div class="form-rij">
-      <div class="form-veld">
-        <div class="instellingen-label-rij">
           <label for="veld-max-bestandsgrootte">Maximale bestandsgrootte CV/motivatiebrief (MB)</label>
           <details class="instellingen-info">
             <summary aria-label="Meer uitleg"><svg class="icoon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></summary>
@@ -111,8 +88,6 @@
   const VELDEN = {
     beoordelenWerkdagenDrempel: "veld-beoordelen-drempel",
     bewaartermijnDagen: "veld-bewaartermijn",
-    agingGroenTotDagen: "veld-aging-groen",
-    agingOranjeTotDagen: "veld-aging-oranje",
     maxBestandsgrootteMb: "veld-max-bestandsgrootte"
   };
 
@@ -161,11 +136,6 @@
     const body = {};
     for (const [veld, elementId] of Object.entries(VELDEN)) {
       body[veld] = Number(document.getElementById(elementId).value);
-    }
-
-    if (body.agingGroenTotDagen >= body.agingOranjeTotDagen) {
-      toonMelding("Dagen \"groen\" moet kleiner zijn dan dagen \"oranje\".", "fout");
-      return;
     }
 
     const opslaanKnop = document.getElementById("opslaan-knop");

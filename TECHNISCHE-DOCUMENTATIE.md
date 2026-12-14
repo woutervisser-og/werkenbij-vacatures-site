@@ -411,7 +411,7 @@ zijn niet ingelogd).
 | `SollicitatieBijlage` | `GET /api/sollicitatiebeheer/{id}/bijlage?veld=cv\|motivatiebrief` | Authenticated | Enige manier om een CV/motivatiebrief terug te downloaden (container is privé). |
 | `CvUpload` | `POST /api/cv` | **Publiek** (kandidaat is niet ingelogd) | Upload van CV/motivatiebrief vóór het indienen van een sollicitatie. Max bestandsgrootte door HR instelbaar (zie `InstellingenGet`/`InstellingenUpdate`, standaard 5MB), alleen pdf/doc/docx. |
 | `SollicitatieCreate` | `POST /api/sollicitaties` | **Publiek** | Dient de sollicitatie zelf in (ná `CvUpload`). Valideert verplichte velden + e-mailformaat, koppelt aan een bestaande vacature. |
-| `InstellingenGet` | `GET /api/instellingen` | `hrbeheer` + `afdelingshoofd` | Haalt de door HR zelf instelbare drempelwaarden op (beoordelen-werkdagendrempel, AVG-bewaartermijn, aging-kleurdrempels, max. bestandsgrootte) — zie `beheer/instellingen` (sectie 11) en `api/shared/instellingenTable.js`. Beide rollen mogen lezen (afdelingshoofd-scherm toont ook een aging-indicator), alleen HR mag wijzigen. |
+| `InstellingenGet` | `GET /api/instellingen` | `hrbeheer` + `afdelingshoofd` | Haalt de door HR zelf instelbare drempelwaarden op (beoordelen-werkdagendrempel, AVG-bewaartermijn, max. bestandsgrootte) — zie `beheer/instellingen` (sectie 11) en `api/shared/instellingenTable.js`. Beide rollen mogen lezen (afdelingshoofd-scherm gebruikt de werkdagendrempel ook voor zijn eigen rij-kleur), alleen HR mag wijzigen. |
 | `InstellingenUpdate` | `PUT /api/sollicitatiebeheer/instellingen` | `hrbeheer` | Valideert en slaat de instellingen op (grenzen per veld in `GRENZEN`). Standaardwaarden gelden zolang er nog nooit iets opgeslagen is. |
 | `GetRoles` | `POST /api/GetRoles` | Platform-intern | Static Web Apps' "roles"-callback. **Nog niet actief gekoppeld**, zie sectie 10. |
 
@@ -506,19 +506,29 @@ Bord (kanban, 6 kolommen = `BORD_FASES`, HTML5 drag-and-drop),
 Lijst (sorteerbare tabel), Afgewezen, Archief (= status `ingetrokken`).
 Alle filtering/sortering gebeurt client-side op 1 keer geladen dataset
 (vacature, fase, "langer dan N dagen in huidige fase", naam-zoekveld).
-"Veroudering"-indicator (standaard groen `<3` dagen, oranje `3-7`, rood
-`>7` sinds de laatste statuswijziging — drempels door HR instelbaar via
-`beheer/instellingen`, zie sectie 9) wordt ook hergebruikt op de
-dossierpagina. Net als bij vacatures: **geen** afdwinging van toegestane
-status-overgangen — elke kolom/status is vanuit elke andere bereikbaar.
+Tijd sinds de laatste statuswijziging wordt als platte tekst getoond
+(`.wijziging-tijdstip`, ook hergebruikt op de dossierpagina) —
+**bewust geen kleurcodering (meer)**: een eerdere groen/oranje/rood-
+tegelkleur op het bord (en een kleurstip in de lijst/dossier) is op
+14 dec verwijderd, samen met de bijbehorende instellingen (zie
+`beheer/instellingen` hieronder): naast de ongelezen-badges (sectie 7,
+Rollen & rechten) werd dit als onnodig complex ervaren. Net als bij
+vacatures: **geen** afdwinging van toegestane status-overgangen — elke
+kolom/status is vanuit elke andere bereikbaar. Op het leidinggevende-
+scherm (`afdelingshoofd/sollicitaties`) bestaat een vergelijkbare
+rij-kleur specifiek voor Beoordelen-rijen nog wel (`beoordelen-rij-*` in
+`beheer.css`) — dat is bewust niet meegenomen, dat is de leidinggevende's
+eigen urgentiesignaal, los van HR's ongelezen-badges.
 
 **`beheer/instellingen` — drempelwaarden.** 1 formulier met de waarden
 uit `api/shared/instellingenTable.js`: de werkdagendrempel voor
-"Beoordelen" (aging-kleur + trigger voor de herinneringsmail), de AVG-
-bewaartermijn, de 2 aging-kleurdrempels, en de maximale bestandsgrootte
-voor CV/motivatiebrief-uploads. Bedoeld zodat HR deze zelf kan bijstellen
-zonder een code-wijziging; validatie (grenzen per veld) gebeurt zowel
-client-side als server-side (`InstellingenUpdate`).
+"Beoordelen" (trigger voor de herinneringsmail) en de AVG-bewaartermijn,
+en de maximale bestandsgrootte voor CV/motivatiebrief-uploads. Bedoeld
+zodat HR deze zelf kan bijstellen zonder een code-wijziging; validatie
+(grenzen per veld) gebeurt zowel client-side als server-side
+(`InstellingenUpdate`). De 2 aging-kleurdrempels die hier eerder ook
+stonden zijn op 14 dec verwijderd, samen met de kleurcodering zelf (zie
+`beheer/sollicitaties` hierboven).
 
 **`beheer/sollicitatie-dossier` — kandidaatdossier.** Contactgegevens,
 motivatietekst, CV/motivatiebrief-downloadlinks
