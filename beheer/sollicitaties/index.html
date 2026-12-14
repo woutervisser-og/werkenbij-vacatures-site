@@ -26,6 +26,7 @@
   <a href="/beheer" class="beheer-nav-link">Vacatures</a>
   <a href="/beheer/sollicitaties" class="beheer-nav-link beheer-nav-actief">Sollicitaties</a>
   <a href="/beheer/afdelingshoofden" class="beheer-nav-link">Leidinggevenden</a>
+  <a href="/beheer/instellingen" class="beheer-nav-link">Instellingen</a>
 </nav>
 
 <div class="beheer-geen-toegang">
@@ -136,9 +137,13 @@
   // ingetrokken), elk met een eigen lijst (zie "Afgewezen"/"Archief"
   // hieronder), bereikbaar vanuit elke fase, geen bordkolom.
   const BORD_FASES = ["nieuw", "screening", "beoordelen", "eerste_gesprek", "tweede_gesprek", "aanbod", "aangenomen"];
-  // Drempel voor "Beoordelen"-kaarten: moet gelijk blijven aan
-  // BEOORDELEN_WERKDAGEN_DREMPEL in api/shared/sollicitatiesTable.js.
-  const BEOORDELEN_WERKDAGEN_DREMPEL = 9;
+  // Startwaarden totdat /api/instellingen is opgehaald (zie
+  // laadInstellingen hieronder) — HR stelt deze zelf in via
+  // beheer/instellingen, dit zijn alleen de terugvalwaarden voor de
+  // (korte) tijd voor de eerste render.
+  let BEOORDELEN_WERKDAGEN_DREMPEL = 9;
+  let AGING_GROEN_TOT_DAGEN = 3;
+  let AGING_ORANJE_TOT_DAGEN = 7;
   const FASE_LABELS = {
     nieuw: "Nieuw",
     screening: "Screening",
@@ -207,8 +212,8 @@
   }
   function agingKlasse(dagen) {
     if (dagen === null) return "aging-onbekend";
-    if (dagen < 3) return "aging-groen";
-    if (dagen <= 7) return "aging-oranje";
+    if (dagen < AGING_GROEN_TOT_DAGEN) return "aging-groen";
+    if (dagen <= AGING_ORANJE_TOT_DAGEN) return "aging-oranje";
     return "aging-rood";
   }
   function agingTekst(dagen) {
@@ -265,8 +270,8 @@
     }
     const dagen = dagenSinds(laatsteWijzigingTijdstip(sollicitatie));
     if (dagen === null) return "";
-    if (dagen < 3) return "kanban-kaart-groen";
-    if (dagen <= 7) return "kanban-kaart-oranje";
+    if (dagen < AGING_GROEN_TOT_DAGEN) return "kanban-kaart-groen";
+    if (dagen <= AGING_ORANJE_TOT_DAGEN) return "kanban-kaart-oranje";
     return "kanban-kaart-rood";
   }
   function kaartTijdTekst(sollicitatie) {
@@ -807,9 +812,25 @@
       });
   }
 
+  // Instellingen (drempels) ophalen vóór de eerste render, zodat de
+  // kaartkleuren direct kloppen i.p.v. met de standaardwaarden te
+  // starten en meteen daarna te "springen". Faalt dit (bv. nog geen
+  // rij in de tabel of een netwerkfout), dan blijven de standaardwaarden
+  // hierboven gewoon gelden.
+  function laadInstellingen() {
+    return fetch("/api/instellingen")
+      .then(response => response.json())
+      .then(instellingen => {
+        BEOORDELEN_WERKDAGEN_DREMPEL = instellingen.beoordelenWerkdagenDrempel;
+        AGING_GROEN_TOT_DAGEN = instellingen.agingGroenTotDagen;
+        AGING_ORANJE_TOT_DAGEN = instellingen.agingOranjeTotDagen;
+      })
+      .catch(() => {});
+  }
+
   // Standaard-weergave activeren en starten.
   document.querySelector('.weergave-knop[data-weergave="bord"]').classList.add("weergave-knop-actief");
-  laadSollicitaties();
+  laadInstellingen().then(laadSollicitaties);
 </script>
 
 </body>

@@ -59,9 +59,10 @@
     afgewezen: "Afgewezen",
     ingetrokken: "Ingetrokken door kandidaat"
   };
-  // Drempel voor "Beoordelen": moet gelijk blijven aan
-  // BEOORDELEN_WERKDAGEN_DREMPEL in api/shared/sollicitatiesTable.js.
-  const BEOORDELEN_WERKDAGEN_DREMPEL = 9;
+  // Startwaarde totdat /api/instellingen is opgehaald (zie
+  // laadInstellingen hieronder) — HR stelt deze zelf in via
+  // beheer/instellingen.
+  let BEOORDELEN_WERKDAGEN_DREMPEL = 9;
 
   function formatteerDatum(isoDatum) {
     if (!isoDatum) return "—";
@@ -114,7 +115,14 @@
     return `Wacht ${werkdagen} werkdag${werkdagen === 1 ? "" : "en"} op jouw reactie`;
   }
 
-  fetch("/api/afdelingshoofd/sollicitaties")
+  function laadInstellingen() {
+    return fetch("/api/instellingen")
+      .then(response => response.json())
+      .then(instellingen => { BEOORDELEN_WERKDAGEN_DREMPEL = instellingen.beoordelenWerkdagenDrempel; })
+      .catch(() => {});
+  }
+
+  laadInstellingen().then(() => fetch("/api/afdelingshoofd/sollicitaties"))
     .then(response => {
       if (!response.ok) throw new Error("Status: " + response.status);
       return response.json();

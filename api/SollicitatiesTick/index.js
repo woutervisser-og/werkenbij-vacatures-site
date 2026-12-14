@@ -3,10 +3,10 @@ const {
   toSollicitatieDto,
   PARTITION_KEY,
   EXIT_STATUSSEN,
-  BEWAARTERMIJN_DAGEN,
   laatsteWijzigingTijdstip
 } = require("../shared/sollicitatiesTable");
 const { getCvBijlagenContainerClient } = require("../shared/cvBijlagenContainer");
+const { getInstellingen } = require("../shared/instellingenTable");
 
 // Hergebruikt dezelfde gedeelde secret als VacaturesTick (zie
 // VACATURES_TICK_SECRET): Static Web Apps' managed Functions ondersteunen
@@ -14,10 +14,11 @@ const { getCvBijlagenContainerClient } = require("../shared/cvBijlagenContainer"
 // periodiek wordt aangeroepen door een GitHub Actions workflow.
 const TICK_SECRET = process.env.VACATURES_TICK_SECRET;
 
-// AVG-bewaartermijn (zie BEWAARTERMIJN_DAGEN in api/shared/sollicitatiesTable.js):
-// verwijdert afgewezen/ingetrokken sollicitaties (incl. CV/motivatiebrief)
-// die langer dan de bewaartermijn geleden voor het laatst van status
-// wijzigden. Niet-afgewezen/ingetrokken sollicitaties worden nooit geraakt.
+// AVG-bewaartermijn (door HR zelf instelbaar via beheer/instellingen, zie
+// api/shared/instellingenTable.js): verwijdert afgewezen/ingetrokken
+// sollicitaties (incl. CV/motivatiebrief) die langer dan de bewaartermijn
+// geleden voor het laatst van status wijzigden. Niet-afgewezen/ingetrokken
+// sollicitaties worden nooit geraakt.
 //
 // ?proefdraai=1 laat precies zien wat verwijderd zou worden, zonder
 // daadwerkelijk iets te verwijderen — gebruik dit om de logica te
@@ -32,7 +33,8 @@ module.exports = async function (context, req) {
   }
 
   const proefdraai = req.query.proefdraai === "1" || req.query.proefdraai === "true";
-  const grens = Date.now() - BEWAARTERMIJN_DAGEN * 24 * 60 * 60 * 1000;
+  const { bewaartermijnDagen } = await getInstellingen();
+  const grens = Date.now() - bewaartermijnDagen * 24 * 60 * 60 * 1000;
 
   const tableClient = await getSollicitatiesTableClient();
   const containerClient = await getCvBijlagenContainerClient();
@@ -67,6 +69,6 @@ module.exports = async function (context, req) {
   context.res = {
     status: 200,
     headers: { "Content-Type": "application/json" },
-    body: { proefdraai, bewaartermijnDagen: BEWAARTERMIJN_DAGEN, aantalVerwijderd: verwijderd.length, verwijderd }
+    body: { proefdraai, bewaartermijnDagen, aantalVerwijderd: verwijderd.length, verwijderd }
   };
 };

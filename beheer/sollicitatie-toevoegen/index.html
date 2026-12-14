@@ -26,6 +26,7 @@
   <a href="/beheer" class="beheer-nav-link">Vacatures</a>
   <a href="/beheer/sollicitaties" class="beheer-nav-link beheer-nav-actief">Sollicitaties</a>
   <a href="/beheer/afdelingshoofden" class="beheer-nav-link">Leidinggevenden</a>
+  <a href="/beheer/instellingen" class="beheer-nav-link">Instellingen</a>
 </nav>
 
 <div class="beheer-geen-toegang">
@@ -92,11 +93,11 @@
 
     <div class="form-rij">
       <div class="form-veld">
-        <label for="veld-cv">CV (optioneel, PDF of Word, max 5MB)</label>
+        <label for="veld-cv" id="label-veld-cv">CV (optioneel, PDF of Word, max 5MB)</label>
         <input type="file" id="veld-cv" accept=".pdf,.doc,.docx">
       </div>
       <div class="form-veld">
-        <label for="veld-motivatiebrief">Motivatiebrief (optioneel, PDF of Word, max 5MB)</label>
+        <label for="veld-motivatiebrief" id="label-veld-motivatiebrief">Motivatiebrief (optioneel, PDF of Word, max 5MB)</label>
         <input type="file" id="veld-motivatiebrief" accept=".pdf,.doc,.docx">
       </div>
     </div>
@@ -118,7 +119,20 @@
   const EMAIL_REGEX = /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/;
   const TELEFOON_REGEX = /^\+?[0-9]{7,15}$/;
   const TOEGESTANE_EXTENSIES = [".pdf", ".doc", ".docx"];
-  const MAX_BESTANDSGROOTTE = 5 * 1024 * 1024; // 5MB
+  // Startwaarde (5MB) totdat de echte, door HR ingestelde waarde is
+  // opgehaald (zie beheer/instellingen) — de server is en blijft de
+  // uiteindelijke controle, dit is alleen om de gebruiker direct een
+  // kloppende melding te geven i.p.v. pas na de upload-poging.
+  let maxBestandsgrootteMb = 5;
+  fetch("/api/instellingen")
+    .then(response => response.json())
+    .then(instellingen => {
+      maxBestandsgrootteMb = instellingen.maxBestandsgrootteMb;
+      const tekst = `(optioneel, PDF of Word, max ${maxBestandsgrootteMb}MB)`;
+      document.getElementById("label-veld-cv").textContent = `CV ${tekst}`;
+      document.getElementById("label-veld-motivatiebrief").textContent = `Motivatiebrief ${tekst}`;
+    })
+    .catch(() => {});
 
   function toonMelding(tekst, type) {
     const meldingEl = document.getElementById("melding");
@@ -155,7 +169,7 @@
     const naam = file.name.toLowerCase();
     const geldigeExtensie = TOEGESTANE_EXTENSIES.some(ext => naam.endsWith(ext));
     if (!geldigeExtensie) return "Alleen PDF of Word-bestanden zijn toegestaan.";
-    if (file.size > MAX_BESTANDSGROOTTE) return "Bestand is groter dan 5MB.";
+    if (file.size > maxBestandsgrootteMb * 1024 * 1024) return `Bestand is groter dan ${maxBestandsgrootteMb}MB.`;
     return null;
   }
 

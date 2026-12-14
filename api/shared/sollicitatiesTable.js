@@ -20,23 +20,12 @@ const ON_HOLD_STATUS = "on_hold";
 const EXIT_STATUSSEN = ["afgewezen", "ingetrokken"];
 const ALLOWED_STATUSSEN = [...BORD_FASES, ON_HOLD_STATUS, ...EXIT_STATUSSEN];
 
-// AVG-bewaartermijn: hoe lang een afgewezen/ingetrokken sollicitatie (incl.
-// CV/motivatiebrief) bewaard blijft na de laatste statuswijziging, voordat
-// SollicitatiesTick 'm automatisch verwijdert. 6 maanden (183 dagen) is de
-// juridisch goedgekeurde termijn uit de Duitse Datenschutzerklärung
-// ("Bei erfolgloser Bewerbung werden Ihre Bewerbungsdaten sechs Monate nach
-// Mitteilung der Absage gelöscht."), op verzoek van Wouter overgenomen als
-// standaard voor alle landen (Duitsland is de strengste, dus die geldt nu
-// overal).
-const BEWAARTERMIJN_DAGEN = 183;
-
-// Drempel voor "Beoordelen": vanaf hoeveel werkdagen zonder reactie van de
-// leidinggevende een kandidaat als "rood"/urgent geldt, en wanneer de
-// herinneringsmail verstuurd wordt (zie BeoordelenTick) — 1 plek voor
-// beide, met opzet dezelfde drempel (besloten met Wouter, 8 dec).
-// Feestdagen worden bewust genegeerd, alleen weekenden tellen niet mee
-// (zie werkdagenTussen); bekende beperking, zie FEATURES-BACKLOG.md.
-const BEOORDELEN_WERKDAGEN_DREMPEL = 9;
+// De AVG-bewaartermijn en de werkdagendrempel voor "Beoordelen" zaten
+// hier vroeger als vaste constanten (183 dagen resp. 9 werkdagen). Sinds
+// de Instellingen-tabel (api/shared/instellingenTable.js) stelt HR deze
+// zelf in via beheer/instellingen; de standaardwaarden daar zijn gelijk
+// aan wat hier stond. BeoordelenTick en SollicitatiesTick lezen nu bij
+// elke run getInstellingen() i.p.v. deze constanten te importeren.
 
 let tableClientPromise;
 
@@ -186,8 +175,8 @@ function toSollicitatieDto(entity) {
 
 // Tijdstip van de laatste statuswijziging (of, als die er nog niet is
 // geweest, het moment van indienen) — bepaalt voor EXIT_STATUSSEN de
-// AVG-bewaartermijn (zie BEWAARTERMIJN_DAGEN). Werkt op de DTO-vorm
-// (statusHistory als array), niet op de ruwe entity.
+// AVG-bewaartermijn (zie api/shared/instellingenTable.js). Werkt op de
+// DTO-vorm (statusHistory als array), niet op de ruwe entity.
 function laatsteWijzigingTijdstip(dto) {
   const history = dto.statusHistory || [];
   if (history.length > 0) return history[history.length - 1].timestamp;
@@ -259,8 +248,6 @@ module.exports = {
   BORD_FASES,
   ON_HOLD_STATUS,
   EXIT_STATUSSEN,
-  BEWAARTERMIJN_DAGEN,
-  BEOORDELEN_WERKDAGEN_DREMPEL,
   getSollicitatiesTableClient,
   toEntity,
   toSollicitatieDto,

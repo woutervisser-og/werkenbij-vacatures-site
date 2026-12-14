@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Instellingen | OG Clean Fuels</title>
+<link rel="icon" href="/images/favicon-og.ico">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/beheer/beheer.css">
+</head>
+<body>
+
+<div class="beheer-topbar">
+  <div class="beheer-topbar-merk">
+    <a href="/beheer" class="logo" aria-label="OG Clean Fuels beheer, naar het overzicht">
+      <span class="logo-afbeelding-wrap">
+        <img class="logo-afbeelding logo-afbeelding-kleur" src="/images/logo/og-logo-kleur.png" alt="OG Clean Fuels">
+      </span>
+    </a>
+    <span class="beheer-portal-naam">Working at OG portal</span>
+  </div>
+  <span class="beheer-gebruiker" id="gebruiker-info"></span>
+</div>
+
+<nav class="beheer-nav">
+  <a href="/beheer" class="beheer-nav-link">Vacatures</a>
+  <a href="/beheer/sollicitaties" class="beheer-nav-link">Sollicitaties</a>
+  <a href="/beheer/afdelingshoofden" class="beheer-nav-link">Leidinggevenden</a>
+  <a href="/beheer/instellingen" class="beheer-nav-link beheer-nav-actief">Instellingen</a>
+</nav>
+
+<div class="beheer-geen-toegang">
+  <h1>Geen toegang</h1>
+  <p>Je bent ingelogd, maar hebt geen toegang tot het beheerportaal. Vraag de beheerder van het portaal om je toe te voegen aan de groep die hiervoor toegang geeft.</p>
+</div>
+
+<main class="beheer-main">
+  <div class="beheer-header-rij">
+    <h1>Instellingen</h1>
+  </div>
+  <p class="beheer-subtitel">Enkele drempelwaarden uit het sollicitatieproces, zelf aan te passen zonder dat daar een ontwikkelaar voor nodig is.</p>
+
+  <div id="melding"></div>
+
+  <form class="beheer-form" id="instellingen-form">
+    <div class="form-rij">
+      <div class="form-veld">
+        <label for="veld-beoordelen-drempel">Werkdagen tot "wachten op leidinggevende" urgent wordt</label>
+        <input type="number" id="veld-beoordelen-drempel" min="1" max="60" required>
+        <span class="instellingen-uitleg">Vanaf dit aantal werkdagen zonder reactie van de leidinggevende kleurt een kandidaat in "Beoordelen" rood, en gaat de herinneringsmail naar de leidinggevende(n) van die afdeling.</span>
+      </div>
+      <div class="form-veld">
+        <label for="veld-bewaartermijn">AVG-bewaartermijn (dagen)</label>
+        <input type="number" id="veld-bewaartermijn" min="30" max="3650" required>
+        <span class="instellingen-uitleg">Hoe lang een afgewezen of ingetrokken sollicitatie (incl. CV/motivatiebrief) bewaard blijft na de laatste statuswijziging, voordat deze automatisch verwijderd wordt. Let op: moet overeenkomen met de termijn uit de privacyverklaring richting kandidaten.</span>
+      </div>
+    </div>
+
+    <div class="form-rij">
+      <div class="form-veld">
+        <label for="veld-aging-groen">Dagen "groen" (recent)</label>
+        <input type="number" id="veld-aging-groen" min="1" max="60" required>
+        <span class="instellingen-uitleg">Tot dit aantal dagen sinds de laatste statuswijziging geldt een kandidaat als "recent" (groen), in sollicitatie-overzicht en dossier.</span>
+      </div>
+      <div class="form-veld">
+        <label for="veld-aging-oranje">Dagen "oranje" (let op)</label>
+        <input type="number" id="veld-aging-oranje" min="1" max="90" required>
+        <span class="instellingen-uitleg">Tot dit aantal dagen geldt "let op" (oranje); daarna "rood". Moet groter zijn dan het aantal dagen voor "groen".</span>
+      </div>
+    </div>
+
+    <div class="form-rij">
+      <div class="form-veld">
+        <label for="veld-max-bestandsgrootte">Maximale bestandsgrootte CV/motivatiebrief (MB)</label>
+        <input type="number" id="veld-max-bestandsgrootte" min="1" max="50" required>
+        <span class="instellingen-uitleg">Geldt voor zowel de publieke sollicitatieformulieren als het handmatig toevoegen van een sollicitatie in het beheerportaal.</span>
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-klein" id="opslaan-knop"><svg class="icoon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>Opslaan</button>
+  </form>
+</main>
+
+<script src="/beheer/iconen.js"></script>
+<script src="/beheer/beheer-auth.js"></script>
+<script>
+  const VELDEN = {
+    beoordelenWerkdagenDrempel: "veld-beoordelen-drempel",
+    bewaartermijnDagen: "veld-bewaartermijn",
+    agingGroenTotDagen: "veld-aging-groen",
+    agingOranjeTotDagen: "veld-aging-oranje",
+    maxBestandsgrootteMb: "veld-max-bestandsgrootte"
+  };
+
+  function toonMelding(tekst, type) {
+    const meldingEl = document.getElementById("melding");
+    meldingEl.innerHTML = "";
+    if (!tekst) return;
+    const el = document.createElement("div");
+    el.className = "melding melding-" + type;
+    el.textContent = tekst;
+    meldingEl.appendChild(el);
+  }
+
+  function laadInstellingen() {
+    fetch("/api/instellingen")
+      .then(response => {
+        if (!response.ok) throw new Error("Status: " + response.status);
+        return response.json();
+      })
+      .then(instellingen => {
+        for (const [veld, elementId] of Object.entries(VELDEN)) {
+          document.getElementById(elementId).value = instellingen[veld];
+        }
+      })
+      .catch(error => {
+        toonMelding("Kon de huidige instellingen niet laden.", "fout");
+        console.error(error);
+      });
+  }
+  laadInstellingen();
+
+  document.getElementById("instellingen-form").addEventListener("submit", event => {
+    event.preventDefault();
+    toonMelding("", null);
+
+    const body = {};
+    for (const [veld, elementId] of Object.entries(VELDEN)) {
+      body[veld] = Number(document.getElementById(elementId).value);
+    }
+
+    if (body.agingGroenTotDagen >= body.agingOranjeTotDagen) {
+      toonMelding("Dagen \"groen\" moet kleiner zijn dan dagen \"oranje\".", "fout");
+      return;
+    }
+
+    const opslaanKnop = document.getElementById("opslaan-knop");
+    opslaanKnop.disabled = true;
+
+    fetch("/api/sollicitatiebeheer/instellingen", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    })
+      .then(response => {
+        if (!response.ok) return response.json().then(data => { throw new Error(data.error || "Opslaan is mislukt"); });
+        return response.json();
+      })
+      .then(() => {
+        toonMelding("Opgeslagen.", "ok");
+      })
+      .catch(error => {
+        toonMelding(error.message || "Opslaan is mislukt.", "fout");
+        console.error(error);
+      })
+      .finally(() => {
+        opslaanKnop.disabled = false;
+      });
+  });
+</script>
+
+</body>
+</html>

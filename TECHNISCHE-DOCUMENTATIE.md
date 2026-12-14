@@ -409,17 +409,23 @@ zijn niet ingelogd).
 | `SollicitatieUpdate` | `PUT /api/sollicitatiebeheer/{id}` | Authenticated | Wijzigt `status` en/of `notities` (los van elkaar instuurbaar). Sanitized notities, bouwt de audittrail op. |
 | `SollicitatieDelete` | `DELETE /api/sollicitatiebeheer/{id}` | Authenticated | Verwijdert de sollicitatie + bijbehorende blob(s) in `sollicitatie-bijlagen`. |
 | `SollicitatieBijlage` | `GET /api/sollicitatiebeheer/{id}/bijlage?veld=cv\|motivatiebrief` | Authenticated | Enige manier om een CV/motivatiebrief terug te downloaden (container is privé). |
-| `CvUpload` | `POST /api/cv` | **Publiek** (kandidaat is niet ingelogd) | Upload van CV/motivatiebrief vóór het indienen van een sollicitatie. Max 5MB, alleen pdf/doc/docx. |
+| `CvUpload` | `POST /api/cv` | **Publiek** (kandidaat is niet ingelogd) | Upload van CV/motivatiebrief vóór het indienen van een sollicitatie. Max bestandsgrootte door HR instelbaar (zie `InstellingenGet`/`InstellingenUpdate`, standaard 5MB), alleen pdf/doc/docx. |
 | `SollicitatieCreate` | `POST /api/sollicitaties` | **Publiek** | Dient de sollicitatie zelf in (ná `CvUpload`). Valideert verplichte velden + e-mailformaat, koppelt aan een bestaande vacature. |
+| `InstellingenGet` | `GET /api/instellingen` | `hrbeheer` + `afdelingshoofd` | Haalt de door HR zelf instelbare drempelwaarden op (beoordelen-werkdagendrempel, AVG-bewaartermijn, aging-kleurdrempels, max. bestandsgrootte) — zie `beheer/instellingen` (sectie 11) en `api/shared/instellingenTable.js`. Beide rollen mogen lezen (afdelingshoofd-scherm toont ook een aging-indicator), alleen HR mag wijzigen. |
+| `InstellingenUpdate` | `PUT /api/sollicitatiebeheer/instellingen` | `hrbeheer` | Valideert en slaat de instellingen op (grenzen per veld in `GRENZEN`). Standaardwaarden gelden zolang er nog nooit iets opgeslagen is. |
 | `GetRoles` | `POST /api/GetRoles` | Platform-intern | Static Web Apps' "roles"-callback. **Nog niet actief gekoppeld**, zie sectie 10. |
 
 **Gedeelde modules** (`api/shared/`): `vacaturesTable.js` (sectie 6),
 `sollicitatiesTable.js` (sectie 7), `mediaContainer.js` /
-`cvBijlagenContainer.js` (sectie 8), `huidigeGebruiker.js` (leest de
-ingelogde gebruiker uit de `x-ms-client-principal`-header),
-`rebuildTrigger.js` (`triggerRebuild()` + `raaktPubliekeSite()`, zie
-sectie 6/12 — faalt altijd "stil", een mislukte rebuild-trigger mag nooit
-de onderliggende CRUD-operatie laten falen).
+`cvBijlagenContainer.js` (sectie 8), `instellingenTable.js` (1 singleton-rij
+in tabel `Instellingen`, `getInstellingen()`/`updateInstellingen()`,
+door `BeoordelenTick`, `SollicitatiesTick`, `CvUpload` en de frontend
+gebruikt — zie `InstellingenGet`/`InstellingenUpdate` hierboven),
+`huidigeGebruiker.js` (leest de ingelogde gebruiker uit de
+`x-ms-client-principal`-header), `rebuildTrigger.js`
+(`triggerRebuild()` + `raaktPubliekeSite()`, zie sectie 6/12 — faalt
+altijd "stil", een mislukte rebuild-trigger mag nooit de onderliggende
+CRUD-operatie laten falen).
 
 ## 10. Authenticatie en autorisatie
 
@@ -430,6 +436,7 @@ de onderliggende CRUD-operatie laten falen).
 { "route": "/afdelingshoofd/*", "allowedRoles": ["authenticated"] },
 { "route": "/leidinggevende", "rewrite": "/afdelingshoofd/sollicitaties/index.html", "allowedRoles": ["authenticated"] },
 { "route": "/api/afdelingshoofd*", "allowedRoles": ["afdelingshoofd"] },
+{ "route": "/api/instellingen", "allowedRoles": ["hrbeheer", "afdelingshoofd"] },
 { "route": "/api/vacatures*", "allowedRoles": ["hrbeheer"] },
 { "route": "/api/media*", "allowedRoles": ["hrbeheer"] },
 { "route": "/api/sollicitatiebeheer/*", "allowedRoles": ["hrbeheer"] }
@@ -499,10 +506,19 @@ Bord (kanban, 6 kolommen = `BORD_FASES`, HTML5 drag-and-drop),
 Lijst (sorteerbare tabel), Afgewezen, Archief (= status `ingetrokken`).
 Alle filtering/sortering gebeurt client-side op 1 keer geladen dataset
 (vacature, fase, "langer dan N dagen in huidige fase", naam-zoekveld).
-"Veroudering"-indicator (groen `<3` dagen, oranje `3-7`, rood `>7`
-sinds de laatste statuswijziging) wordt ook hergebruikt op de
+"Veroudering"-indicator (standaard groen `<3` dagen, oranje `3-7`, rood
+`>7` sinds de laatste statuswijziging — drempels door HR instelbaar via
+`beheer/instellingen`, zie sectie 9) wordt ook hergebruikt op de
 dossierpagina. Net als bij vacatures: **geen** afdwinging van toegestane
 status-overgangen — elke kolom/status is vanuit elke andere bereikbaar.
+
+**`beheer/instellingen` — drempelwaarden.** 1 formulier met de waarden
+uit `api/shared/instellingenTable.js`: de werkdagendrempel voor
+"Beoordelen" (aging-kleur + trigger voor de herinneringsmail), de AVG-
+bewaartermijn, de 2 aging-kleurdrempels, en de maximale bestandsgrootte
+voor CV/motivatiebrief-uploads. Bedoeld zodat HR deze zelf kan bijstellen
+zonder een code-wijziging; validatie (grenzen per veld) gebeurt zowel
+client-side als server-side (`InstellingenUpdate`).
 
 **`beheer/sollicitatie-dossier` — kandidaatdossier.** Contactgegevens,
 motivatietekst, CV/motivatiebrief-downloadlinks
