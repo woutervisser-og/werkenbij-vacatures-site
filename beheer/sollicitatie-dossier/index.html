@@ -37,8 +37,7 @@
   <a href="/beheer/sollicitaties" class="dossier-terug-link"><svg class="icoon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>Terug naar sollicitaties</a>
   <div class="beheer-header-rij">
     <div>
-      <h1 id="dossier-naam">Kandidaatdossier</h1>
-      <p class="beheer-subtitel" id="dossier-vacature"></p>
+      <h1>Kandidaatdossier</h1>
     </div>
     <div class="dossier-header-knoppen">
       <button type="button" class="btn btn-klein btn-secundair" id="exporteer-knop"><svg class="icoon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Exporteren</button>
@@ -50,17 +49,37 @@
   <div id="dossier-inhoud" hidden>
     <div class="print-only-kop">OG Clean Fuels &middot; Kandidaatdossier &middot; geëxporteerd op <span id="print-datum"></span></div>
 
-    <div class="dossier-detailbalk">
-      <div class="dossier-detailbalk-contact">
-        <span id="dossier-email"></span>
-        <span id="dossier-telefoon"></span>
+    <div class="dossier-infoblokken">
+      <div class="dossier-infoblok">
+        <svg class="icoon dossier-infoblok-icoon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span class="dossier-infoblok-label">Sollicitant</span>
+        <span class="dossier-infoblok-waarde" id="dossier-naam-blok"></span>
       </div>
-      <div class="dossier-detailbalk-status">
-        <select id="status-select"></select>
-        <span id="aging-indicator"></span>
+      <div class="dossier-infoblok">
+        <svg class="icoon dossier-infoblok-icoon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+        <span class="dossier-infoblok-label">E-mail</span>
+        <span class="dossier-infoblok-waarde" id="dossier-email"></span>
       </div>
-      <p class="print-only" id="print-status-tekst"></p>
+      <div class="dossier-infoblok">
+        <svg class="icoon dossier-infoblok-icoon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        <span class="dossier-infoblok-label">Tel. nr.</span>
+        <span class="dossier-infoblok-waarde" id="dossier-telefoon"></span>
+      </div>
+      <div class="dossier-infoblok">
+        <svg class="icoon dossier-infoblok-icoon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+        <span class="dossier-infoblok-label">Vacature</span>
+        <span class="dossier-infoblok-waarde" id="dossier-vacature"></span>
+      </div>
+      <div class="dossier-infoblok">
+        <svg class="icoon dossier-infoblok-icoon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+        <span class="dossier-infoblok-label">Status</span>
+        <div class="dossier-infoblok-waarde dossier-infoblok-status-rij">
+          <select id="status-select"></select>
+          <span id="aging-indicator"></span>
+        </div>
+      </div>
     </div>
+    <p class="print-only" id="print-status-tekst"></p>
 
     <section class="dossier-sectie">
       <h2 class="dossier-sectie-kop">Motivatie</h2>
@@ -344,13 +363,11 @@
     document.getElementById("dossier-inhoud").hidden = false;
 
     const volledigeNaam = `${sollicitatie.voornaam || ""} ${sollicitatie.achternaam || ""}`.trim() || "(onbekend)";
-    document.getElementById("dossier-naam").textContent = volledigeNaam;
-    document.getElementById("dossier-vacature").textContent = sollicitatie.vacatureTitel
-      ? `Sollicitatie voor: ${sollicitatie.vacatureTitel}`
-      : "Vacature onbekend";
+    document.getElementById("dossier-naam-blok").textContent = volledigeNaam;
+    document.getElementById("dossier-vacature").textContent = sollicitatie.vacatureTitel || "Onbekend";
 
     const dossierEmailEl = document.getElementById("dossier-email");
-    dossierEmailEl.innerHTML = icoonSvg("mail") + " ";
+    dossierEmailEl.innerHTML = "";
     if (sollicitatie.email) {
       const emailLink = document.createElement("a");
       emailLink.href = "mailto:" + sollicitatie.email;
@@ -359,8 +376,8 @@
     } else {
       dossierEmailEl.append("—");
     }
-    document.getElementById("dossier-telefoon").innerHTML = sollicitatie.telefoon
-      ? icoonSvg("telefoon") + " " + sollicitatie.telefoon
+    document.getElementById("dossier-telefoon").textContent = sollicitatie.telefoon
+      ? sollicitatie.telefoon
       : "Geen telefoonnummer opgegeven";
 
     document.getElementById("dossier-motivatie").textContent = sollicitatie.motivatie || "Geen motivatie meegegeven.";

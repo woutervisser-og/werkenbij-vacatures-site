@@ -611,19 +611,32 @@ fieldset.header-keuze legend { font-size: 13.5px; font-weight: 700; color: #4a4a
 .dossier-terug-link:hover { color: var(--og-orange-dark); }
 .dossier-terug-link .icoon { margin-right: 0; }
 
-.dossier-detailbalk {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-  gap: 14px; padding: 14px 18px; background: var(--og-white); border: 1px solid #e5e5e2;
-  border-radius: 12px; margin-bottom: 20px; font-size: 14px;
+/* Blokken naast elkaar (Sollicitant/E-mail/Tel/Vacature/Status), elk met
+   een eigen icoon — i.p.v. de losse H1-naam + contact/status-balk. Een
+   losse kaart per gegeven leest rustiger en schaalt netjes naar smal
+   (wrapt dan gewoon naar een volgende rij). */
+.dossier-infoblokken { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 8px; }
+.dossier-infoblok {
+  flex: 1 1 150px;
+  min-width: 0;
+  background: var(--og-white);
+  border: 1px solid #e5e5e2;
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
 }
-.dossier-detailbalk-contact { display: flex; flex-wrap: wrap; gap: 18px; color: #4a4a4a; }
-.dossier-detailbalk-contact span { display: inline-flex; align-items: center; gap: 6px; }
-.dossier-detailbalk-contact .icoon { margin-right: 0; }
-.dossier-detailbalk-status { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.dossier-detailbalk-status select {
+.dossier-infoblok-icoon { color: var(--og-orange-dark); margin: 0 0 4px; }
+.dossier-infoblok-label { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.03em; color: #767672; font-weight: 700; }
+.dossier-infoblok-waarde { font-size: 14.5px; font-weight: 700; word-break: break-word; }
+.dossier-infoblok-waarde a { color: inherit; }
+.dossier-infoblok-status-rij { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-weight: 400; }
+.dossier-infoblok-status-rij select {
   font-family: 'Open Sans', sans-serif;
-  font-size: 14.5px;
-  padding: 9px 12px;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 8px 10px;
   border: 1px solid #d8d8d4;
   border-radius: 8px;
 }
@@ -900,7 +913,7 @@ fieldset.header-keuze legend { font-size: 13.5px; font-weight: 700; color: #4a4a
   .dossier-header-knoppen,
   .dossier-terug-link,
   #melding,
-  .dossier-detailbalk-status,
+  .dossier-infoblok-status-rij,
   .rte-werkbalk,
   #notities-opslaan-knop,
   .chat-composer,
