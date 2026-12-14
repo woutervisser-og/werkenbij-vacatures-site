@@ -30,8 +30,7 @@
 <main class="beheer-main">
   <div class="beheer-header-rij">
     <div>
-      <h1 id="dossier-naam">Kandidaatdossier</h1>
-      <p class="beheer-subtitel" id="dossier-vacature"></p>
+      <h1>Kandidaatdossier</h1>
     </div>
     <div class="dossier-header-knoppen">
       <a href="/afdelingshoofd/sollicitaties" class="btn btn-klein btn-secundair"><svg class="icoon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>Terug naar sollicitaties</a>
@@ -41,14 +40,31 @@
   <div id="melding"></div>
 
   <div id="dossier-inhoud" hidden>
-    <div class="dossier-detailbalk">
-      <div class="dossier-detailbalk-contact">
-        <span id="dossier-email"></span>
-        <span id="dossier-telefoon"></span>
+    <div class="dossier-infoblokken">
+      <div class="dossier-infoblok">
+        <svg class="icoon dossier-infoblok-icoon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span class="dossier-infoblok-label">Sollicitant</span>
+        <span class="dossier-infoblok-waarde" id="dossier-naam-blok"></span>
       </div>
-      <div class="dossier-detailbalk-status">
-        <svg class="icoon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
-        <span id="dossier-status"></span>
+      <div class="dossier-infoblok">
+        <svg class="icoon dossier-infoblok-icoon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+        <span class="dossier-infoblok-label">E-mail</span>
+        <span class="dossier-infoblok-waarde" id="dossier-email"></span>
+      </div>
+      <div class="dossier-infoblok">
+        <svg class="icoon dossier-infoblok-icoon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        <span class="dossier-infoblok-label">Tel. nr.</span>
+        <span class="dossier-infoblok-waarde" id="dossier-telefoon"></span>
+      </div>
+      <div class="dossier-infoblok">
+        <svg class="icoon dossier-infoblok-icoon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+        <span class="dossier-infoblok-label">Vacature</span>
+        <span class="dossier-infoblok-waarde" id="dossier-vacature"></span>
+      </div>
+      <div class="dossier-infoblok">
+        <svg class="icoon dossier-infoblok-icoon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+        <span class="dossier-infoblok-label">Status</span>
+        <span class="dossier-infoblok-waarde" id="dossier-status"></span>
       </div>
     </div>
 
@@ -123,6 +139,42 @@
     const datum = new Date(isoDatum);
     if (isNaN(datum)) return "—";
     return datum.toLocaleDateString("nl-NL", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  }
+
+  // Status-label voor de leidinggevende: bij Beoordelen vereenvoudigd tot
+  // "Te beoordelen" (nog geen reactie) of "Beoordeeld" (al gereageerd) —
+  // de pijplijn-fase zelf is voor een leidinggevende minder relevant dan
+  // de vraag "moet ik nog iets doen". Buiten Beoordelen gewoon de normale
+  // fasenaam. Zelfde berekening als het overzicht
+  // (afdelingshoofd/sollicitaties/index.html), hier gedupliceerd.
+  function isWeekendDag(datum) {
+    const dag = datum.getDay();
+    return dag === 0 || dag === 6;
+  }
+  function werkdagenWachtendOpBeoordeling(sollicitatie) {
+    if (sollicitatie.status !== "beoordelen") return null;
+    const history = sollicitatie.statusHistory || [];
+    const beoordelenSinds = [...history].reverse().find(entry => entry.to === "beoordelen");
+    if (!beoordelenSinds) return null;
+    const reacties = sollicitatie.reacties || [];
+    const afdelingshoofdHeeftGereageerd = reacties.some(
+      r => r.rol === "afdelingshoofd" && r.timestamp > beoordelenSinds.timestamp
+    );
+    if (afdelingshoofdHeeftGereageerd) return null;
+    const cursor = new Date(beoordelenSinds.timestamp);
+    cursor.setHours(0, 0, 0, 0);
+    const eind = new Date();
+    eind.setHours(0, 0, 0, 0);
+    let werkdagen = 0;
+    while (cursor < eind) {
+      cursor.setDate(cursor.getDate() + 1);
+      if (!isWeekendDag(cursor)) werkdagen++;
+    }
+    return werkdagen;
+  }
+  function statusLabelVoorLeidinggevende(sollicitatie) {
+    if (sollicitatie.status !== "beoordelen") return FASE_LABELS[sollicitatie.status] || sollicitatie.status;
+    return werkdagenWachtendOpBeoordeling(sollicitatie) === null ? "Beoordeeld" : "Te beoordelen";
   }
 
   // ===== CV/motivatiebrief-voorvertoning =====
@@ -305,16 +357,14 @@
     document.getElementById("leeg-status").hidden = true;
     document.getElementById("dossier-inhoud").hidden = false;
 
-    document.getElementById("dossier-naam").textContent =
+    document.getElementById("dossier-naam-blok").textContent =
       `${sollicitatie.voornaam || ""} ${sollicitatie.achternaam || ""}`.trim() || "(onbekend)";
-    document.getElementById("dossier-vacature").textContent = sollicitatie.vacatureTitel
-      ? `Sollicitatie voor: ${sollicitatie.vacatureTitel}`
-      : "Vacature onbekend";
+    document.getElementById("dossier-vacature").textContent = sollicitatie.vacatureTitel || "Onbekend";
 
-    document.getElementById("dossier-status").textContent = FASE_LABELS[sollicitatie.status] || sollicitatie.status;
+    document.getElementById("dossier-status").textContent = statusLabelVoorLeidinggevende(sollicitatie);
 
     const dossierEmailEl = document.getElementById("dossier-email");
-    dossierEmailEl.innerHTML = icoonSvg("mail") + " ";
+    dossierEmailEl.innerHTML = "";
     if (sollicitatie.email) {
       const emailLink = document.createElement("a");
       emailLink.href = "mailto:" + sollicitatie.email;
@@ -323,8 +373,8 @@
     } else {
       dossierEmailEl.append("—");
     }
-    document.getElementById("dossier-telefoon").innerHTML = sollicitatie.telefoon
-      ? icoonSvg("telefoon") + " " + sollicitatie.telefoon
+    document.getElementById("dossier-telefoon").textContent = sollicitatie.telefoon
+      ? sollicitatie.telefoon
       : "Geen telefoonnummer opgegeven";
 
     document.getElementById("dossier-motivatie").textContent = sollicitatie.motivatie || "Geen motivatie meegegeven.";
