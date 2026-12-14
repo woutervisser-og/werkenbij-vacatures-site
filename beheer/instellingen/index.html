@@ -38,42 +38,66 @@
   <div class="beheer-header-rij">
     <h1>Instellingen</h1>
   </div>
-  <p class="beheer-subtitel">Enkele drempelwaarden uit het sollicitatieproces, zelf aan te passen zonder dat daar een ontwikkelaar voor nodig is.</p>
 
   <div id="melding"></div>
 
   <form class="beheer-form" id="instellingen-form">
     <div class="form-rij">
       <div class="form-veld">
-        <label for="veld-beoordelen-drempel">Werkdagen tot "wachten op leidinggevende" urgent wordt</label>
+        <div class="instellingen-label-rij">
+          <label for="veld-beoordelen-drempel">Werkdagen tot "wachten op leidinggevende" urgent wordt</label>
+          <details class="instellingen-info">
+            <summary aria-label="Meer uitleg"><svg class="icoon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></summary>
+          </details>
+        </div>
+        <p class="instellingen-info-tekst" hidden>Vanaf dit aantal werkdagen zonder reactie van de leidinggevende kleurt een kandidaat in "Beoordelen" rood, en gaat de herinneringsmail naar de leidinggevende(n) van die afdeling.</p>
         <input type="number" id="veld-beoordelen-drempel" min="1" max="60" required>
-        <span class="instellingen-uitleg">Vanaf dit aantal werkdagen zonder reactie van de leidinggevende kleurt een kandidaat in "Beoordelen" rood, en gaat de herinneringsmail naar de leidinggevende(n) van die afdeling.</span>
       </div>
       <div class="form-veld">
-        <label for="veld-bewaartermijn">AVG-bewaartermijn (dagen)</label>
+        <div class="instellingen-label-rij">
+          <label for="veld-bewaartermijn">AVG-bewaartermijn (dagen)</label>
+          <details class="instellingen-info">
+            <summary aria-label="Meer uitleg"><svg class="icoon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></summary>
+          </details>
+        </div>
+        <p class="instellingen-info-tekst" hidden>Hoe lang een afgewezen of ingetrokken sollicitatie (incl. CV/motivatiebrief) bewaard blijft na de laatste statuswijziging, voordat deze automatisch verwijderd wordt. Let op: moet overeenkomen met de termijn uit de privacyverklaring richting kandidaten.</p>
         <input type="number" id="veld-bewaartermijn" min="30" max="3650" required>
-        <span class="instellingen-uitleg">Hoe lang een afgewezen of ingetrokken sollicitatie (incl. CV/motivatiebrief) bewaard blijft na de laatste statuswijziging, voordat deze automatisch verwijderd wordt. Let op: moet overeenkomen met de termijn uit de privacyverklaring richting kandidaten.</span>
       </div>
     </div>
 
     <div class="form-rij">
       <div class="form-veld">
-        <label for="veld-aging-groen">Dagen "groen" (recent)</label>
+        <div class="instellingen-label-rij">
+          <label for="veld-aging-groen">Dagen "groen" (recent)</label>
+          <details class="instellingen-info">
+            <summary aria-label="Meer uitleg"><svg class="icoon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></summary>
+          </details>
+        </div>
+        <p class="instellingen-info-tekst" hidden>Tot dit aantal dagen sinds de laatste statuswijziging geldt een kandidaat als "recent" (groen), in sollicitatie-overzicht en dossier.</p>
         <input type="number" id="veld-aging-groen" min="1" max="60" required>
-        <span class="instellingen-uitleg">Tot dit aantal dagen sinds de laatste statuswijziging geldt een kandidaat als "recent" (groen), in sollicitatie-overzicht en dossier.</span>
       </div>
       <div class="form-veld">
-        <label for="veld-aging-oranje">Dagen "oranje" (let op)</label>
+        <div class="instellingen-label-rij">
+          <label for="veld-aging-oranje">Dagen "oranje" (let op)</label>
+          <details class="instellingen-info">
+            <summary aria-label="Meer uitleg"><svg class="icoon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></summary>
+          </details>
+        </div>
+        <p class="instellingen-info-tekst" hidden>Tot dit aantal dagen geldt "let op" (oranje); daarna "rood". Moet groter zijn dan het aantal dagen voor "groen".</p>
         <input type="number" id="veld-aging-oranje" min="1" max="90" required>
-        <span class="instellingen-uitleg">Tot dit aantal dagen geldt "let op" (oranje); daarna "rood". Moet groter zijn dan het aantal dagen voor "groen".</span>
       </div>
     </div>
 
     <div class="form-rij">
       <div class="form-veld">
-        <label for="veld-max-bestandsgrootte">Maximale bestandsgrootte CV/motivatiebrief (MB)</label>
+        <div class="instellingen-label-rij">
+          <label for="veld-max-bestandsgrootte">Maximale bestandsgrootte CV/motivatiebrief (MB)</label>
+          <details class="instellingen-info">
+            <summary aria-label="Meer uitleg"><svg class="icoon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></summary>
+          </details>
+        </div>
+        <p class="instellingen-info-tekst" hidden>Geldt voor zowel de publieke sollicitatieformulieren als het handmatig toevoegen van een sollicitatie in het beheerportaal.</p>
         <input type="number" id="veld-max-bestandsgrootte" min="1" max="50" required>
-        <span class="instellingen-uitleg">Geldt voor zowel de publieke sollicitatieformulieren als het handmatig toevoegen van een sollicitatie in het beheerportaal.</span>
       </div>
     </div>
 
@@ -91,6 +115,16 @@
     agingOranjeTotDagen: "veld-aging-oranje",
     maxBestandsgrootteMb: "veld-max-bestandsgrootte"
   };
+
+  // Info-icoon per veld: native <details> alleen voor het open/dicht-
+  // klappen (toetsenbordtoegankelijk, geen eigen JS-state nodig), de
+  // uitlegtekst zelf is een gewone paragraaf ernaast i.p.v. content ín de
+  // <details> zelf — zo blijft de uitleg altijd de volle veldbreedte
+  // gebruiken i.p.v. als zwevend popovertje over de rand te lopen.
+  document.querySelectorAll(".instellingen-info").forEach(details => {
+    const tekstEl = details.closest(".form-veld").querySelector(".instellingen-info-tekst");
+    details.addEventListener("toggle", () => { tekstEl.hidden = !details.open; });
+  });
 
   function toonMelding(tekst, type) {
     const meldingEl = document.getElementById("melding");
