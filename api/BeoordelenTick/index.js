@@ -1,11 +1,11 @@
 const {
   getSollicitatiesTableClient,
-  werkdagenWachtendOpBeoordeling,
-  BEOORDELEN_WERKDAGEN_DREMPEL
+  werkdagenWachtendOpBeoordeling
 } = require("../shared/sollicitatiesTable");
 const { getVacaturesTableClient, toVacatureDto } = require("../shared/vacaturesTable");
 const { leidinggevendenVoorAfdeling } = require("../shared/afdelingshoofdenTable");
 const { verstuurMail } = require("../shared/mail");
+const { getInstellingen } = require("../shared/instellingenTable");
 
 // Zelfde aanpak als SollicitatiesTick/VacaturesTick: Static Web Apps'
 // managed Functions ondersteunen geen echte timer-triggers, dus ook dit is
@@ -69,6 +69,7 @@ module.exports = async function (context, req) {
   }
 
   const proefdraai = req.query.proefdraai === "1" || req.query.proefdraai === "true";
+  const { beoordelenWerkdagenDrempel } = await getInstellingen();
 
   const sollicitatiesTableClient = await getSollicitatiesTableClient();
   const vacaturesTableClient = await getVacaturesTableClient();
@@ -92,7 +93,7 @@ module.exports = async function (context, req) {
     }
 
     const werkdagen = werkdagenWachtendOpBeoordeling(entity);
-    if (werkdagen !== null && werkdagen >= BEOORDELEN_WERKDAGEN_DREMPEL && !entity.beoordelenHerinneringGemeldOp) {
+    if (werkdagen !== null && werkdagen >= beoordelenWerkdagenDrempel && !entity.beoordelenHerinneringGemeldOp) {
       herinneringen.push({ entity, afdeling });
     }
   }
@@ -154,9 +155,9 @@ module.exports = async function (context, req) {
       const meervoud = kandidaten.length === 1 ? "" : "en";
       const ok = await verstuurMail(context, {
         aan: email,
-        onderwerp: `Herinnering: ${kandidaten.length} kandida${meervoud ? "ten wachten" : "at wacht"} al ${BEOORDELEN_WERKDAGEN_DREMPEL}+ werkdagen op je reactie`,
+        onderwerp: `Herinnering: ${kandidaten.length} kandida${meervoud ? "ten wachten" : "at wacht"} al ${beoordelenWerkdagenDrempel}+ werkdagen op je reactie`,
         inhoudHtml: digestMailInhoud(
-          `Deze kandida${meervoud ? "ten wachten" : "at wacht"} al ${BEOORDELEN_WERKDAGEN_DREMPEL} werkdagen of langer op een reactie van jou:`,
+          `Deze kandida${meervoud ? "ten wachten" : "at wacht"} al ${beoordelenWerkdagenDrempel} werkdagen of langer op een reactie van jou:`,
           kandidaten
         )
       });
@@ -183,7 +184,7 @@ module.exports = async function (context, req) {
     headers: { "Content-Type": "application/json" },
     body: {
       proefdraai,
-      werkdagenDrempel: BEOORDELEN_WERKDAGEN_DREMPEL,
+      werkdagenDrempel: beoordelenWerkdagenDrempel,
       mailplan,
       verzonden
     }

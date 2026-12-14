@@ -48,6 +48,13 @@
       ]
     },
     {
+      "route": "/api/instellingen",
+      "allowedRoles": [
+        "hrbeheer",
+        "afdelingshoofd"
+      ]
+    },
+    {
       "route": "/api/vacatures*",
       "allowedRoles": [
         "hrbeheer"

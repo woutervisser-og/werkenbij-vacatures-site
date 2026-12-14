@@ -12,7 +12,10 @@ const TOEGESTANE_EXTENSIES = {
   ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 };
 
-const MAX_BESTANDSGROOTTE = 5 * 1024 * 1024; // 5MB
+// De maximale bestandsgrootte zat hier vroeger als vaste constante (5MB).
+// Sinds de Instellingen-tabel is dit door HR zelf instelbaar via
+// beheer/instellingen (zie api/shared/instellingenTable.js,
+// maxBestandsgrootteMb), CvUpload leest die waarde nu rechtstreeks.
 
 let containerClientPromise;
 
@@ -33,4 +36,4 @@ function getCvBijlagenContainerClient() {
   return containerClientPromise;
 }
 
-module.exports = { getCvBijlagenContainerClient, TOEGESTANE_EXTENSIES, MAX_BESTANDSGROOTTE };
+module.exports = { getCvBijlagenContainerClient, TOEGESTANE_EXTENSIES };

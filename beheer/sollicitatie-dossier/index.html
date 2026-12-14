@@ -26,6 +26,7 @@
   <a href="/beheer" class="beheer-nav-link">Vacatures</a>
   <a href="/beheer/sollicitaties" class="beheer-nav-link beheer-nav-actief">Sollicitaties</a>
   <a href="/beheer/afdelingshoofden" class="beheer-nav-link">Leidinggevenden</a>
+  <a href="/beheer/instellingen" class="beheer-nav-link">Instellingen</a>
 </nav>
 
 <div class="beheer-geen-toegang">
@@ -147,6 +148,12 @@
     ingetrokken: "Ingetrokken door kandidaat"
   };
 
+  // Startwaarden totdat /api/instellingen is opgehaald (zie
+  // laadInstellingen hieronder) — HR stelt deze zelf in via
+  // beheer/instellingen.
+  let AGING_GROEN_TOT_DAGEN = 3;
+  let AGING_ORANJE_TOT_DAGEN = 7;
+
   const zoekParams = new URLSearchParams(location.search);
   const sollicitatieId = zoekParams.get("id");
 
@@ -197,8 +204,8 @@
   }
   function agingKlasse(dagen) {
     if (dagen === null) return "aging-onbekend";
-    if (dagen < 3) return "aging-groen";
-    if (dagen <= 7) return "aging-oranje";
+    if (dagen < AGING_GROEN_TOT_DAGEN) return "aging-groen";
+    if (dagen <= AGING_ORANJE_TOT_DAGEN) return "aging-oranje";
     return "aging-rood";
   }
   function agingTekst(dagen) {
@@ -319,10 +326,20 @@
     });
   });
 
+  function laadInstellingen() {
+    return fetch("/api/instellingen")
+      .then(response => response.json())
+      .then(instellingen => {
+        AGING_GROEN_TOT_DAGEN = instellingen.agingGroenTotDagen;
+        AGING_ORANJE_TOT_DAGEN = instellingen.agingOranjeTotDagen;
+      })
+      .catch(() => {});
+  }
+
   if (!sollicitatieId) {
     document.getElementById("leeg-status").textContent = "Geen kandidaat opgegeven.";
   } else {
-    laadDossier();
+    laadInstellingen().then(laadDossier);
   }
 
   function laadDossier() {

@@ -2,11 +2,11 @@ const { randomUUID } = require("crypto");
 const path = require("path");
 const {
   getCvBijlagenContainerClient,
-  TOEGESTANE_EXTENSIES,
-  MAX_BESTANDSGROOTTE
+  TOEGESTANE_EXTENSIES
 } = require("../shared/cvBijlagenContainer");
 const { isGeldigUploadToken, isIngeschakeld } = require("../shared/uploadToken");
 const { heeftRol } = require("../shared/huidigeGebruiker");
+const { getInstellingen } = require("../shared/instellingenTable");
 
 // Publiek endpoint (net als SollicitatieCreate): een kandidaat is niet
 // ingelogd. Verwacht de bestandsnaam als query-parameter en de ruwe
@@ -50,8 +50,9 @@ module.exports = async function (context, req) {
     return;
   }
 
-  if (req.body.length > MAX_BESTANDSGROOTTE) {
-    context.res = { status: 400, body: { error: "Bestand is groter dan 5MB" } };
+  const { maxBestandsgrootteMb } = await getInstellingen();
+  if (req.body.length > maxBestandsgrootteMb * 1024 * 1024) {
+    context.res = { status: 400, body: { error: `Bestand is groter dan ${maxBestandsgrootteMb}MB` } };
     return;
   }
 
