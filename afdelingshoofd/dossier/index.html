@@ -104,6 +104,17 @@
   <div class="beheer-leeg" id="leeg-status">Dossier laden...</div>
 </main>
 
+<div class="bevestig-overlay" id="bevestig-overlay" hidden>
+  <div class="bevestig-kaart" role="alertdialog" aria-modal="true" aria-labelledby="bevestig-titel">
+    <h2 id="bevestig-titel">Update versturen naar HR?</h2>
+    <p id="bevestig-tekst"></p>
+    <div class="bevestig-knoppen">
+      <button type="button" class="btn btn-klein btn-secundair" id="bevestig-annuleren">Annuleren</button>
+      <button type="button" class="btn btn-klein btn-primary" id="bevestig-ok">Versturen</button>
+    </div>
+  </div>
+</div>
+
 <script src="/beheer/iconen.js"></script>
 <script src="/afdelingshoofd/afdelingshoofd-auth.js"></script>
 <script src="/beheer/vendor/mammoth.browser.js"></script>
@@ -342,12 +353,37 @@
       });
   }
 
+  function vraagBevestiging(tekst) {
+    return new Promise(resolve => {
+      const overlay = document.getElementById("bevestig-overlay");
+      document.getElementById("bevestig-tekst").textContent = tekst;
+      overlay.hidden = false;
+
+      function afsluiten(resultaat) {
+        overlay.hidden = true;
+        okKnop.removeEventListener("click", opOk);
+        annuleerKnop.removeEventListener("click", opAnnuleren);
+        overlay.removeEventListener("click", opOverlay);
+        resolve(resultaat);
+      }
+      const okKnop = document.getElementById("bevestig-ok");
+      const annuleerKnop = document.getElementById("bevestig-annuleren");
+      function opOk() { afsluiten(true); }
+      function opAnnuleren() { afsluiten(false); }
+      function opOverlay(event) { if (event.target === overlay) afsluiten(false); }
+      okKnop.addEventListener("click", opOk);
+      annuleerKnop.addEventListener("click", opAnnuleren);
+      overlay.addEventListener("click", opOverlay);
+    });
+  }
+
   document.querySelectorAll(".dossier-actie-knop").forEach(knop => {
     knop.addEventListener("click", () => {
       const actie = ACTIES.find(a => a.key === knop.dataset.actie);
       if (!actie || !sollicitatieId) return;
-      if (!confirm(`Verstuur update naar HR: "${actie.tekst}"?`)) return;
-      plaatsActie(sollicitatieId, actie);
+      vraagBevestiging(`Verstuur update naar HR: "${actie.tekst}"`).then(bevestigd => {
+        if (bevestigd) plaatsActie(sollicitatieId, actie);
+      });
     });
   });
 
