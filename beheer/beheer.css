@@ -968,6 +968,31 @@ fieldset.header-keuze legend { font-size: 13.5px; font-weight: 700; color: #4a4a
 .dossier-actie-knop-actief,
 .dossier-actie-knop-actief:hover { background: var(--og-orange); border-color: var(--og-orange); color: var(--og-white); }
 
+/* Eigen bevestigingsdialoog i.p.v. de kale browser-confirm() (Wouter,
+   15 dec): bij een actie plaatsen (Uitnodigen/Niet verder/On hold). */
+.bevestig-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(30, 28, 26, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 16px;
+}
+.bevestig-overlay[hidden] { display: none; }
+.bevestig-kaart {
+  background: var(--og-white);
+  border-radius: 10px;
+  padding: 24px;
+  max-width: 420px;
+  width: 100%;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+}
+.bevestig-kaart h2 { margin: 0 0 10px; font-size: 18px; color: var(--og-orange-dark); }
+.bevestig-kaart p { margin: 0 0 20px; font-size: 14px; color: #4a4a4a; line-height: 1.4; }
+.bevestig-knoppen { display: flex; justify-content: flex-end; gap: 10px; }
+
 /* Kandidaatdossier exporteren: de browser-printfunctie ("Opslaan als
    PDF") met een eigen printstijl, i.p.v. een losse PDF-library.
    .print-only is normaal verborgen en verschijnt alleen in de
