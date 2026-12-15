@@ -262,23 +262,13 @@
     return knop;
   }
 
-  // CV: altijd meteen zichtbaar, inclusief voorvertoning — het belangrijkste
-  // document, geen klik waard.
-  function maakBijlageRij(label, bestandsnaam, url) {
-    const rij = document.createElement("div");
-    rij.className = "bijlage-rij";
-    const naam = document.createElement("span");
-    naam.className = "bijlage-rij-naam";
-    naam.innerHTML = icoonSvg("bestand") + `${label} — ${bestandsnaam || "onbekend bestand"}`;
-    rij.appendChild(naam);
-    rij.appendChild(maakDownloadKnop(url));
-    return rij;
-  }
-
-  // Motivatiebrief: ingeklapt totdat je 'm opent (minder vaak nodig dan de
-  // CV). De voorvertoning wordt pas dan opgehaald/omgezet (lazy), niet al
-  // bij het laden van het dossier — scheelt een onnodige fetch/mammoth-
-  // conversie als niemand 'm toch opent.
+  // CV en motivatiebrief: beide ingeklapt totdat je 'm opent (1 klik toont
+  // de voorvertoning, nog een klik klapt 'm weer dicht) — zelfde gedrag
+  // voor allebei, eerst had de CV een aparte altijd-open variant, bleek in
+  // gebruik onrustig (Wouter, 15 dec). De voorvertoning wordt pas bij het
+  // openen opgehaald/omgezet (lazy), niet al bij het laden van het
+  // dossier — scheelt een onnodige fetch/mammoth-conversie als niemand 'm
+  // toch opent.
   function maakBijlageDetails(label, bestandsnaam, url) {
     const details = document.createElement("details");
     details.className = "bijlage-details";
@@ -383,9 +373,7 @@
     bijlagenWrap.innerHTML = "";
     const cvUrl = "/api/sollicitatiebeheer/" + encodeURIComponent(sollicitatie.id) + "/bijlage?veld=cv";
     const cvNaam = sollicitatie.cvOorspronkelijkeNaam || sollicitatie.cvNaam;
-    bijlagenWrap.appendChild(maakBijlageRij("CV", cvNaam, cvUrl));
-    const cvVoorvertoning = maakBijlageVoorvertoning(cvUrl, cvNaam);
-    if (cvVoorvertoning) bijlagenWrap.appendChild(cvVoorvertoning);
+    bijlagenWrap.appendChild(maakBijlageDetails("CV", cvNaam, cvUrl));
 
     if (sollicitatie.motivatiebriefNaam) {
       const briefUrl = "/api/sollicitatiebeheer/" + encodeURIComponent(sollicitatie.id) + "/bijlage?veld=motivatiebrief";
