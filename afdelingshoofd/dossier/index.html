@@ -345,7 +345,9 @@
   document.querySelectorAll(".dossier-actie-knop").forEach(knop => {
     knop.addEventListener("click", () => {
       const actie = ACTIES.find(a => a.key === knop.dataset.actie);
-      if (actie && sollicitatieId) plaatsActie(sollicitatieId, actie);
+      if (!actie || !sollicitatieId) return;
+      if (!confirm(`Verstuur update naar HR: "${actie.tekst}"?`)) return;
+      plaatsActie(sollicitatieId, actie);
     });
   });
 
