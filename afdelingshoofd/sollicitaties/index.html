@@ -35,9 +35,20 @@
 
   <div id="melding"></div>
 
+  <div class="sollicitatie-filters">
+    <div class="form-veld">
+      <label for="filter-vacature">Vacature</label>
+      <select id="filter-vacature"><option value="">Alle vacatures</option></select>
+    </div>
+    <div class="form-veld sollicitatie-filter-zoek">
+      <label for="filter-zoek">Zoek op naam of e-mail</label>
+      <input type="text" id="filter-zoek" placeholder="Naam of e-mailadres...">
+    </div>
+  </div>
+
   <div class="table-wrap" style="margin-top:20px;">
     <table class="beheer-tabel">
-      <thead><tr><th>Naam</th><th>Vacature</th><th>Status</th><th>Te beoordelen</th><th>Ingediend op</th><th></th></tr></thead>
+      <thead><tr><th>Naam</th><th>Vacature</th><th>Status</th><th>Te beoordelen</th><th class="sorteerbaar" id="kop-ingediend-op">Ingediend op</th><th></th></tr></thead>
       <tbody id="lijst-body"></tbody>
     </table>
   </div>
@@ -63,6 +74,12 @@
   // laadInstellingen hieronder) — HR stelt deze zelf in via
   // beheer/instellingen.
   let BEOORDELEN_WERKDAGEN_DREMPEL = 9;
+
+  let alleSollicitaties = [];
+  const filters = { vacatureId: "", zoek: "" };
+  // Nieuwste eerst is de bestaande standaard, nu ook omkeerbaar via de
+  // kolomkop (zelfde sorteerbaar-patroon als beheer/sollicitaties).
+  let sorteerRichting = "desc";
 
   function formatteerDatum(isoDatum) {
     if (!isoDatum) return "—";
@@ -122,57 +139,112 @@
       .catch(() => {});
   }
 
+  // Vacature-dropdown gevuld uit de reeds geladen (en dus al tot de
+  // eigen afdeling(en) beperkte) sollicitaties — zelfde aanpak als
+  // beheer/sollicitaties, geen aparte vacature-API nodig.
+  function vulVacatureFilterIn() {
+    const select = document.getElementById("filter-vacature");
+    const huidigeWaarde = select.value || filters.vacatureId;
+    const gezien = new Map();
+    alleSollicitaties.forEach(s => {
+      if (s.vacatureId && !gezien.has(s.vacatureId)) gezien.set(s.vacatureId, s.vacatureTitel || "(onbekend)");
+    });
+    select.innerHTML = '<option value="">Alle vacatures</option>';
+    [...gezien.entries()].sort((a, b) => a[1].localeCompare(b[1])).forEach(([id, titel]) => {
+      const optie = document.createElement("option");
+      optie.value = id;
+      optie.textContent = titel;
+      select.appendChild(optie);
+    });
+    select.value = huidigeWaarde;
+  }
+
+  function gefilterdeSollicitaties() {
+    return alleSollicitaties.filter(s => {
+      if (filters.vacatureId && s.vacatureId !== filters.vacatureId) return false;
+      if (filters.zoek) {
+        const zoekterm = filters.zoek.toLowerCase();
+        const naam = `${s.voornaam || ""} ${s.achternaam || ""}`.toLowerCase();
+        const email = (s.email || "").toLowerCase();
+        if (!naam.includes(zoekterm) && !email.includes(zoekterm)) return false;
+      }
+      return true;
+    });
+  }
+
+  function bijwerkenSorteerkop() {
+    document.getElementById("kop-ingediend-op").textContent =
+      "Ingediend op" + (sorteerRichting === "asc" ? " ▲" : " ▼");
+  }
+
+  function maakRij(sollicitatie) {
+    const rij = document.createElement("tr");
+    const rijKlasse = beoordelenRijKlasse(sollicitatie);
+    if (rijKlasse) rij.classList.add(rijKlasse);
+
+    const naamCel = document.createElement("td");
+    naamCel.textContent = `${sollicitatie.voornaam || ""} ${sollicitatie.achternaam || ""}`.trim() || "(onbekend)";
+    rij.appendChild(naamCel);
+
+    const vacatureCel = document.createElement("td");
+    vacatureCel.textContent = sollicitatie.vacatureTitel || "—";
+    rij.appendChild(vacatureCel);
+
+    const statusCel = document.createElement("td");
+    statusCel.textContent = FASE_LABELS[sollicitatie.status] || sollicitatie.status;
+    rij.appendChild(statusCel);
+
+    const beoordelenCel = document.createElement("td");
+    beoordelenCel.textContent = beoordelenTekst(sollicitatie);
+    rij.appendChild(beoordelenCel);
+
+    const datumCel = document.createElement("td");
+    datumCel.textContent = formatteerDatum(sollicitatie.ingediendOp);
+    rij.appendChild(datumCel);
+
+    const actiesCel = document.createElement("td");
+    actiesCel.className = "acties";
+    const bekijkLink = document.createElement("a");
+    bekijkLink.className = "btn btn-klein btn-secundair btn-icoon";
+    bekijkLink.href = "/afdelingshoofd/dossier?id=" + encodeURIComponent(sollicitatie.id);
+    bekijkLink.title = "Bekijken";
+    bekijkLink.setAttribute("aria-label", "Bekijken");
+    bekijkLink.innerHTML = icoonSvg("oog", 14);
+    actiesCel.appendChild(bekijkLink);
+    rij.appendChild(actiesCel);
+
+    return rij;
+  }
+
+  function renderLijst() {
+    const factor = sorteerRichting === "asc" ? 1 : -1;
+    const sollicitaties = gefilterdeSollicitaties()
+      .sort((a, b) => (new Date(a.ingediendOp) - new Date(b.ingediendOp)) * factor);
+
+    const body = document.getElementById("lijst-body");
+    body.innerHTML = "";
+    document.getElementById("leeg-status").hidden = sollicitaties.length > 0;
+    sollicitaties.forEach(sollicitatie => body.appendChild(maakRij(sollicitatie)));
+  }
+
+  document.getElementById("filter-vacature").addEventListener("change", e => { filters.vacatureId = e.target.value; renderLijst(); });
+  document.getElementById("filter-zoek").addEventListener("input", e => { filters.zoek = e.target.value; renderLijst(); });
+  document.getElementById("kop-ingediend-op").addEventListener("click", () => {
+    sorteerRichting = sorteerRichting === "asc" ? "desc" : "asc";
+    bijwerkenSorteerkop();
+    renderLijst();
+  });
+  bijwerkenSorteerkop();
+
   laadInstellingen().then(() => fetch("/api/afdelingshoofd/sollicitaties"))
     .then(response => {
       if (!response.ok) throw new Error("Status: " + response.status);
       return response.json();
     })
     .then(sollicitaties => {
-      const body = document.getElementById("lijst-body");
-      body.innerHTML = "";
-      document.getElementById("leeg-status").hidden = sollicitaties.length > 0;
-
-      sollicitaties
-        .slice()
-        .sort((a, b) => new Date(b.ingediendOp) - new Date(a.ingediendOp))
-        .forEach(sollicitatie => {
-          const rij = document.createElement("tr");
-          const rijKlasse = beoordelenRijKlasse(sollicitatie);
-          if (rijKlasse) rij.classList.add(rijKlasse);
-
-          const naamCel = document.createElement("td");
-          naamCel.textContent = `${sollicitatie.voornaam || ""} ${sollicitatie.achternaam || ""}`.trim() || "(onbekend)";
-          rij.appendChild(naamCel);
-
-          const vacatureCel = document.createElement("td");
-          vacatureCel.textContent = sollicitatie.vacatureTitel || "—";
-          rij.appendChild(vacatureCel);
-
-          const statusCel = document.createElement("td");
-          statusCel.textContent = FASE_LABELS[sollicitatie.status] || sollicitatie.status;
-          rij.appendChild(statusCel);
-
-          const beoordelenCel = document.createElement("td");
-          beoordelenCel.textContent = beoordelenTekst(sollicitatie);
-          rij.appendChild(beoordelenCel);
-
-          const datumCel = document.createElement("td");
-          datumCel.textContent = formatteerDatum(sollicitatie.ingediendOp);
-          rij.appendChild(datumCel);
-
-          const actiesCel = document.createElement("td");
-          actiesCel.className = "acties";
-          const bekijkLink = document.createElement("a");
-          bekijkLink.className = "btn btn-klein btn-secundair btn-icoon";
-          bekijkLink.href = "/afdelingshoofd/dossier?id=" + encodeURIComponent(sollicitatie.id);
-          bekijkLink.title = "Bekijken";
-          bekijkLink.setAttribute("aria-label", "Bekijken");
-          bekijkLink.innerHTML = icoonSvg("oog", 14);
-          actiesCel.appendChild(bekijkLink);
-          rij.appendChild(actiesCel);
-
-          body.appendChild(rij);
-        });
+      alleSollicitaties = sollicitaties;
+      vulVacatureFilterIn();
+      renderLijst();
     })
     .catch(error => {
       document.getElementById("melding").innerHTML = `<div class="melding melding-fout">Kon de lijst niet laden.</div>`;
