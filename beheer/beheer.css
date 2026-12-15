@@ -963,10 +963,15 @@ fieldset.header-keuze legend { font-size: 13.5px; font-weight: 700; color: #4a4a
 /* Acties rechtsboven i.p.v. de oude chat-quickreplies (Iska/Wouter,
    15 dec): status van een kandidaat moet in 1 oogopslag zichtbaar zijn.
    Welke knop "actief" is wordt afgeleid uit de laatste reactie van het
-   afdelingshoofd (zie renderActies in JS), geen apart databaseveld. */
+   afdelingshoofd met een actieType (zie renderActies in JS). Elke actie
+   heeft een eigen, subtiele kleur; zonder gekozen actie geen highlight. */
 .dossier-acties-groep { display: flex; gap: 8px; flex-wrap: wrap; }
-.dossier-actie-knop-actief,
-.dossier-actie-knop-actief:hover { background: var(--og-orange); border-color: var(--og-orange); color: var(--og-white); }
+.dossier-actie-knop-actief[data-actie="uitnodigen"],
+.dossier-actie-knop-actief[data-actie="uitnodigen"]:hover { background: var(--og-orange); border-color: var(--og-orange); color: var(--og-white); }
+.dossier-actie-knop-actief[data-actie="niet_verder"],
+.dossier-actie-knop-actief[data-actie="niet_verder"]:hover { background: #fbeceb; border-color: #e5b3af; color: #b3261e; }
+.dossier-actie-knop-actief[data-actie="on_hold"],
+.dossier-actie-knop-actief[data-actie="on_hold"]:hover { background: #ece9e4; border-color: #c9c5bd; color: #57534d; }
 
 /* Eigen bevestigingsdialoog i.p.v. de kale browser-confirm() (Wouter,
    15 dec): bij een actie plaatsen (Uitnodigen/Niet verder/On hold). */

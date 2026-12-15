@@ -136,20 +136,22 @@
   const sollicitatieId = zoekParams.get("id");
 
   // Acties rechtsboven i.p.v. de losse snelantwoord-prompts bij de chat
-  // (Iska/Wouter, 15 dec): 1 klik plaatst meteen een reactie met vaste
-  // tekst (geen tussenstap meer om 'm eerst te bewerken, dit zijn nu
-  // duidelijke acties i.p.v. losse chat-suggesties) en kleurt de knop
-  // actief. "Uitnodigen"/"Niet verder" gebruiken bewust dezelfde tekst
-  // als de oude snelantwoorden, zodat al eerder via die knoppen geplaatste
-  // reacties ook met terugwerkende kracht als "actief" herkend worden.
-  // Welke actie actief is wordt afgeleid uit de reactiegeschiedenis zelf
-  // (de laatste eigen reactie die exact een van deze teksten is) i.p.v.
-  // een apart veld — geen datamodel-wijziging nodig voor dit stukje UI.
+  // (Iska/Wouter, 15 dec): 1 klik (na bevestiging) plaatst meteen een
+  // update-reactie naar HR. De tekst is bewust zakelijk/algemeen en
+  // dynamisch (naam + vacature), geen informele chat-zin.
+  // Welke knop "actief" oogt staat los van de chattekst (die kan immers
+  // per kandidaat verschillen): elke reactie die via deze knoppen wordt
+  // geplaatst krijgt een klein los "actieType"-veld mee, en de laatste
+  // eigen reactie mét dat veld bepaalt de actieve knop.
+  function naamVoorActie(sollicitatie) {
+    return `${sollicitatie.voornaam || ""} ${sollicitatie.achternaam || ""}`.trim() || "(onbekend)";
+  }
   const ACTIES = [
-    { key: "uitnodigen", tekst: "Ziet er goed uit, graag uitnodigen voor een gesprek." },
-    { key: "niet_verder", tekst: "Past niet bij wat we zoeken, liever niet verder in dit proces." },
-    { key: "on_hold", tekst: "Ik twijfel nog, zet 'm voorlopig even on hold." }
+    { key: "uitnodigen", tekst: s => `Uitnodigen voor gesprek: ${naamVoorActie(s)} - vacature ${s.vacatureTitel || "onbekend"}.` },
+    { key: "niet_verder", tekst: s => `Niet verder in de procedure: ${naamVoorActie(s)} - vacature ${s.vacatureTitel || "onbekend"}.` },
+    { key: "on_hold", tekst: s => `On hold gezet: ${naamVoorActie(s)} - vacature ${s.vacatureTitel || "onbekend"}.` }
   ];
+  let huidigeSollicitatie = null;
 
   function toonMelding(tekst, type) {
     const meldingEl = document.getElementById("melding");
@@ -319,15 +321,10 @@
     }
   });
 
-  // Welke actie-knop "actief" oogt wordt afgeleid uit de reactiegeschiedenis
-  // (de laatste eigen reactie die exact een van de ACTIES-teksten is),
-  // niet uit een apart veld — zie toelichting bij ACTIES hierboven.
+  // Zie toelichting bij ACTIES hierboven: actief staat los van de chattekst.
   function renderActies(reacties) {
-    const laatsteActieReactie = [...reacties].reverse()
-      .find(r => r.rol === "afdelingshoofd" && ACTIES.some(a => a.tekst === r.tekst));
-    const actieveKey = laatsteActieReactie
-      ? ACTIES.find(a => a.tekst === laatsteActieReactie.tekst).key
-      : null;
+    const laatsteActieReactie = [...reacties].reverse().find(r => r.rol === "afdelingshoofd" && r.actieType);
+    const actieveKey = laatsteActieReactie ? laatsteActieReactie.actieType : null;
     document.querySelectorAll(".dossier-actie-knop").forEach(knop => {
       knop.classList.toggle("dossier-actie-knop-actief", knop.dataset.actie === actieveKey);
     });
@@ -337,13 +334,14 @@
     fetch("/api/afdelingshoofd/sollicitaties/" + encodeURIComponent(id) + "/reactie", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ tekst: actie.tekst })
+      body: JSON.stringify({ tekst: actie.tekst(huidigeSollicitatie), actieType: actie.key })
     })
       .then(response => {
         if (!response.ok) throw new Error("Status: " + response.status);
         return response.json();
       })
       .then(sollicitatie => {
+        huidigeSollicitatie = sollicitatie;
         toonMelding("Actie geplaatst.", "ok");
         renderReacties(sollicitatie.reacties || []);
       })
@@ -380,8 +378,8 @@
   document.querySelectorAll(".dossier-actie-knop").forEach(knop => {
     knop.addEventListener("click", () => {
       const actie = ACTIES.find(a => a.key === knop.dataset.actie);
-      if (!actie || !sollicitatieId) return;
-      vraagBevestiging(`Verstuur update naar HR: "${actie.tekst}"`).then(bevestigd => {
+      if (!actie || !sollicitatieId || !huidigeSollicitatie) return;
+      vraagBevestiging(`Verstuur update naar HR: "${actie.tekst(huidigeSollicitatie)}"`).then(bevestigd => {
         if (bevestigd) plaatsActie(sollicitatieId, actie);
       });
     });
@@ -414,6 +412,7 @@
   }
 
   function toonDossier(sollicitatie) {
+    huidigeSollicitatie = sollicitatie;
     document.getElementById("leeg-status").hidden = true;
     document.getElementById("dossier-inhoud").hidden = false;
 

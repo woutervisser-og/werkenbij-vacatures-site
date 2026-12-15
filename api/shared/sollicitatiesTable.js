@@ -114,12 +114,15 @@ function metNieuweStatusHistory(entity, { van, naar, gebruiker }) {
 // maar ook reactie achterlaten na een gesprek"). Bewust een apart veld,
 // niet toegevoegd aan HR's eigen "notities": die blijft HR-only. rol is
 // "hr" of "afdelingshoofd", zodat de chatlog de 2 kanten kan onderscheiden.
-function metNieuweReactie(entity, { tekst, auteur, rol }) {
+// actieType is optioneel en alleen van toepassing op de 3 vaste
+// acties-knoppen van het afdelingshoofd (uitnodigen/niet_verder/on_hold,
+// zie afdelingshoofd/dossier/index.html) — puur om die knop later als
+// "actief" te kunnen herkennen, los van de (vrije, dynamische) chattekst.
+function metNieuweReactie(entity, { tekst, auteur, rol, actieType }) {
   const bestaandeReacties = JSON.parse(entity.reactiesJson || "[]");
-  const nieuweReacties = [
-    ...bestaandeReacties,
-    { tekst, auteur, rol, timestamp: new Date().toISOString() }
-  ];
+  const nieuweReactie = { tekst, auteur, rol, timestamp: new Date().toISOString() };
+  if (actieType) nieuweReactie.actieType = actieType;
+  const nieuweReacties = [...bestaandeReacties, nieuweReactie];
   return JSON.stringify(nieuweReacties);
 }
 

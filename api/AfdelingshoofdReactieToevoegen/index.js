@@ -7,6 +7,10 @@ const {
 const { toegestaneVacatureIds } = require("../shared/afdelingshoofdToegang");
 const { huidigeGebruiker } = require("../shared/huidigeGebruiker");
 
+// Vaste actieknoppen boven het dossier (zie afdelingshoofd/dossier/index.html);
+// alleen deze 3 waardes worden opgeslagen, al het andere wordt genegeerd.
+const TOEGESTANE_ACTIETYPES = new Set(["uitnodigen", "niet_verder", "on_hold"]);
+
 // Beveiligd via /api/afdelingshoofd/* (rol-check), plus hier nogmaals de
 // afdelingsscope: een afdelingshoofd mag alleen reageren op sollicitaties
 // binnen zijn eigen afdeling(en), ook al is het sollicitatie-id te raden.
@@ -14,6 +18,8 @@ module.exports = async function (context, req) {
   const id = context.bindingData.id;
   const email = huidigeGebruiker(req);
   const tekst = ((req.body && req.body.tekst) || "").trim();
+  const actieTypeRuw = (req.body && req.body.actieType) || "";
+  const actieType = TOEGESTANE_ACTIETYPES.has(actieTypeRuw) ? actieTypeRuw : undefined;
 
   if (!tekst) {
     context.res = { status: 400, body: { error: "Reactietekst is verplicht" } };
@@ -32,7 +38,7 @@ module.exports = async function (context, req) {
     }
 
     const bijgewerkt = { ...sollicitatie };
-    bijgewerkt.reactiesJson = metNieuweReactie(sollicitatie, { tekst, auteur: email, rol: "afdelingshoofd" });
+    bijgewerkt.reactiesJson = metNieuweReactie(sollicitatie, { tekst, auteur: email, rol: "afdelingshoofd", actieType });
     await tableClient.updateEntity(bijgewerkt, "Replace");
 
     context.res = {
