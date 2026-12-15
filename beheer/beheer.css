@@ -219,25 +219,26 @@ table.beheer-tabel th.sorteer-actief { color: var(--og-orange-dark); }
 /* Statusbadges: "Ongelezen" (dossier nog nooit door HR geopend) en
    "Ongelezen reactie" (al eerder geopend, maar de leidinggevende heeft
    daarna gereageerd en HR heeft dat nog niet gezien). De enige 2 signalen
-   die om aandacht vragen — bewust opvallender dan de oude "Nieuw"-badge,
-   nu de aging-/tegelkleur-logica elders is vervallen (werd onnodig
-   complex naast deze 2 badges, besloten met Wouter 14 dec). */
+   die om aandacht vragen, nu de aging-/tegelkleur-logica elders is
+   vervallen (besloten met Wouter, 14 dec). Zachte tint i.p.v. een volle
+   kleur (zelfde aanpak als .status-aantal--* hierboven), en altijd op een
+   eigen regel onder de naam (display: block na de naam-tekst) i.p.v.
+   ernaast: anders bepaalt de lengte van de naam of de badge er los naast
+   past of eronder uitzakt (besloten met Wouter, 15 dec). */
 .badge-ongelezen,
 .badge-ongelezen-reactie {
-  display: inline-block;
-  margin-left: 8px;
-  padding: 3px 9px;
+  display: block;
+  width: fit-content;
+  margin-top: 4px;
+  padding: 2px 9px;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.03em;
   text-transform: uppercase;
-  color: var(--og-white);
   border-radius: 999px;
-  vertical-align: 1px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
 }
-.badge-ongelezen { background: var(--og-orange); }
-.badge-ongelezen-reactie { background: #b3261e; }
+.badge-ongelezen { background: #fdead0; color: var(--og-orange-dark); }
+.badge-ongelezen-reactie { background: #fbeceb; color: #b3261e; }
 
 .beheer-subtitel { font-size: 14px; color: #767672; margin-top: 4px; }
 .beheer-subtitel a { color: var(--og-orange-dark); font-weight: 600; text-decoration: none; }
