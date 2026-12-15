@@ -235,21 +235,10 @@
     return knop;
   }
 
-  // CV: altijd meteen zichtbaar, inclusief voorvertoning — het belangrijkste
-  // document, geen klik waard.
-  function maakBijlageRij(label, bestandsnaam, url) {
-    const rij = document.createElement("div");
-    rij.className = "bijlage-rij";
-    const naam = document.createElement("span");
-    naam.className = "bijlage-rij-naam";
-    naam.innerHTML = icoonSvg("bestand") + `${label} — ${bestandsnaam || "onbekend bestand"}`;
-    rij.appendChild(naam);
-    rij.appendChild(maakDownloadKnop(url));
-    return rij;
-  }
-
-  // Motivatiebrief: ingeklapt totdat je 'm opent, zelfde aanpak als in
-  // beheer/sollicitatie-dossier/index.html (lazy, pas dan opgehaald/omgezet).
+  // CV en motivatiebrief: beide ingeklapt totdat je 'm opent, zelfde aanpak
+  // als in beheer/sollicitatie-dossier/index.html (lazy, pas dan
+  // opgehaald/omgezet) — eerst had de CV een aparte altijd-open variant,
+  // bleek in gebruik onrustig (Wouter, 15 dec).
   function maakBijlageDetails(label, bestandsnaam, url) {
     const details = document.createElement("details");
     details.className = "bijlage-details";
@@ -392,9 +381,7 @@
     if (sollicitatie.cvNaam) {
       const cvUrl = "/api/afdelingshoofd/sollicitaties/" + encodeURIComponent(sollicitatie.id) + "/bijlage?veld=cv";
       const cvNaam = sollicitatie.cvOorspronkelijkeNaam || sollicitatie.cvNaam;
-      bijlagenWrap.appendChild(maakBijlageRij("CV", cvNaam, cvUrl));
-      const cvVoorvertoning = maakBijlageVoorvertoning(cvUrl, cvNaam);
-      if (cvVoorvertoning) bijlagenWrap.appendChild(cvVoorvertoning);
+      bijlagenWrap.appendChild(maakBijlageDetails("CV", cvNaam, cvUrl));
     }
     if (sollicitatie.motivatiebriefNaam) {
       const briefUrl = "/api/afdelingshoofd/sollicitaties/" + encodeURIComponent(sollicitatie.id) + "/bijlage?veld=motivatiebrief";
@@ -445,6 +432,11 @@
 
       container.appendChild(bericht);
     });
+
+    // Chatvenster heeft een vaste hoogte met eigen scroll (zie CSS); zonder
+    // dit zou je bij het laden steeds het oudste bericht zien i.p.v. het
+    // meest recente.
+    container.scrollTop = container.scrollHeight;
   }
 
   // Gedeelde pin-logica (max 2 tegelijk, server-side afgedwongen, zichtbaar

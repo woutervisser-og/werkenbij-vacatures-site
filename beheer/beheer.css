@@ -132,9 +132,9 @@ table.beheer-tabel td.acties { display: flex; gap: 8px; justify-content: flex-en
    een scrollbare, begrensde hoogte i.p.v. de pagina te laten groeien met
    de lengte van het document. */
 .bijlage-voorvertoning { width: 100%; }
-.bijlage-voorvertoning-pdf { width: 100%; height: 520px; border: 1px solid #d8d8d4; border-radius: 8px; }
+.bijlage-voorvertoning-pdf { width: 100%; height: 750px; border: 1px solid #d8d8d4; border-radius: 8px; }
 .bijlage-voorvertoning-docx {
-  max-height: 520px;
+  max-height: 750px;
   overflow-y: auto;
   border: 1px solid #d8d8d4;
   border-radius: 8px;
@@ -703,11 +703,10 @@ fieldset.header-keuze legend { font-size: 13.5px; font-weight: 700; color: #4a4a
   .dossier-rij-tweeup { grid-template-columns: 1fr; }
 }
 
-/* Documenten: CV staat altijd open (belangrijkste document, geen klik
-   waard om 'm te zien), motivatiebrief is optioneel/ingeklapt totdat je
-   'm opent — scheelt ruimte voor iets dat minder vaak bekeken wordt. */
-.bijlage-rij { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
-.bijlage-rij-naam { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+/* Documenten: CV en motivatiebrief allebei ingeklapt totdat je 'm opent
+   (1 klik toont de voorvertoning, nog een klik klapt 'm weer dicht) —
+   scheelt ruimte, en voorkomt dat de pagina al vol documentvoorvertoning
+   staat voordat je er zelf om vraagt. */
 .bijlage-voorvertoning { margin-bottom: 20px; }
 .bijlage-voorvertoning:last-child { margin-bottom: 0; }
 
@@ -948,7 +947,10 @@ fieldset.header-keuze legend { font-size: 13.5px; font-weight: 700; color: #4a4a
 .dossier-compact .dossier-sectie { padding: 16px; }
 .dossier-compact .dossier-sectie-kop { margin-bottom: 10px; font-size: 14px; }
 .dossier-compact .chat-bericht { max-width: 92%; padding: 8px 12px; font-size: 13.5px; }
-.dossier-compact .chat-log { gap: 8px; margin-bottom: 10px; }
+/* Vaste hoogte + eigen scroll i.p.v. de hele kaart steeds verder laten
+   groeien naarmate het gesprek langer wordt (Wouter, 15 dec). Nieuwste
+   bericht blijft in beeld via scrollTop in JS na elke render. */
+.dossier-compact .chat-log { gap: 8px; margin-bottom: 10px; max-height: 360px; overflow-y: auto; padding-right: 4px; }
 .dossier-compact .chat-composer { max-width: none; }
 .dossier-compact .chat-snelantwoord-knop { padding: 5px 10px; font-size: 12.5px; }
 
