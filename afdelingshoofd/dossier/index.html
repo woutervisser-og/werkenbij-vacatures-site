@@ -235,6 +235,17 @@
     return knop;
   }
 
+  // Puur visueel label, geen eigen click-handler nodig: de hele
+  // samenvatting-rij regelt het open-/dichtklappen al (native <details>).
+  // Zonder dit was niet duidelijk dat de rij uberhaupt klikbaar is
+  // (Wouter, 15 dec).
+  function maakVoorvertoonKnop() {
+    const knop = document.createElement("span");
+    knop.className = "btn btn-klein btn-secundair bijlage-voorvertoon-knop";
+    knop.innerHTML = icoonSvg("oog") + "Voorvertoning";
+    return knop;
+  }
+
   // CV en motivatiebrief: beide ingeklapt totdat je 'm opent, zelfde aanpak
   // als in beheer/sollicitatie-dossier/index.html (lazy, pas dan
   // opgehaald/omgezet) — eerst had de CV een aparte altijd-open variant,
@@ -248,12 +259,21 @@
     const naam = document.createElement("span");
     naam.innerHTML = icoonSvg("bestand") + `${label} — ${bestandsnaam || "onbekend bestand"}`;
     samenvatting.appendChild(naam);
+
+    const actiesWrap = document.createElement("span");
+    actiesWrap.className = "bijlage-samenvatting-acties";
+    const voorvertoonKnop = maakVoorvertoonKnop();
+    actiesWrap.appendChild(voorvertoonKnop);
     const downloadKnop = maakDownloadKnop(url);
     downloadKnop.addEventListener("click", event => event.stopPropagation());
-    samenvatting.appendChild(downloadKnop);
+    actiesWrap.appendChild(downloadKnop);
+    samenvatting.appendChild(actiesWrap);
     details.appendChild(samenvatting);
 
     let geladen = false;
+    details.addEventListener("toggle", () => {
+      voorvertoonKnop.innerHTML = icoonSvg("oog") + (details.open ? "Verbergen" : "Voorvertoning");
+    });
     details.addEventListener("toggle", () => {
       if (!details.open || geladen) return;
       geladen = true;

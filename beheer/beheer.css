@@ -719,6 +719,11 @@ fieldset.header-keuze legend { font-size: 13.5px; font-weight: 700; color: #4a4a
 .bijlage-samenvatting:hover { background: var(--og-cream); }
 .bijlage-details[open] .bijlage-samenvatting { border-bottom: 1px solid #e5e5e2; }
 .bijlage-details .bijlage-voorvertoning { border: none; border-radius: 0; margin: 0; }
+.bijlage-samenvatting-acties { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+/* Puur visueel (geen <button>/<a>): maakt expliciet duidelijk dat de rij
+   open-/dichtklapbaar is, i.p.v. alleen de hele rij zelf klikbaar te maken
+   zonder enige aanwijzing daarvoor (Wouter, 15 dec). */
+.bijlage-voorvertoon-knop { pointer-events: none; }
 
 .dossier-verwijder-link {
   border: none; background: none; padding: 6px 0;
