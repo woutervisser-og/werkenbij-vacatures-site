@@ -937,6 +937,21 @@ fieldset.header-keuze legend { font-size: 13.5px; font-weight: 700; color: #4a4a
 .dossier-sectie-kop .icoon { margin-right: 8px; vertical-align: -2px; }
 .chat-bericht-hr { background: var(--og-cream-2); border: 1px solid rgba(241, 135, 0, 0.25); }
 
+/* Compactere indeling specifiek voor het leidinggevende-dossier
+   (afdelingshoofd/dossier): de chat stond hier (anders dan bij HR) niet
+   al in een smallere 2-up kolom, waardoor de chatbubbels (max-width:85%)
+   over de volle paginabreedte uitwaaierden — "veel te groot opgezet"
+   (Iska/Wouter, 15 dec). Documenten en Gesprek met HR staan nu naast
+   elkaar (dossier-rij-tweeup), plus iets strakkere opmaak. Scoped onder
+   .dossier-compact zodat het HR-dossier (eerder al goedgekeurd, zie
+   PR #118) ongemoeid blijft. */
+.dossier-compact .dossier-sectie { padding: 16px; }
+.dossier-compact .dossier-sectie-kop { margin-bottom: 10px; font-size: 14px; }
+.dossier-compact .chat-bericht { max-width: 92%; padding: 8px 12px; font-size: 13.5px; }
+.dossier-compact .chat-log { gap: 8px; margin-bottom: 10px; }
+.dossier-compact .chat-composer { max-width: none; }
+.dossier-compact .chat-snelantwoord-knop { padding: 5px 10px; font-size: 12.5px; }
+
 .dossier-header-knoppen { display: flex; gap: 10px; flex-wrap: wrap; }
 
 /* Kandidaatdossier exporteren: de browser-printfunctie ("Opslaan als
