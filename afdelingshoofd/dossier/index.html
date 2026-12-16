@@ -76,6 +76,16 @@
         <span class="dossier-infoblok-label">Binnengekomen</span>
         <span class="dossier-infoblok-waarde" id="dossier-binnengekomen"></span>
       </div>
+      <div class="dossier-infoblok">
+        <svg class="icoon dossier-infoblok-icoon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span class="dossier-infoblok-label">Datum 1e gesprek</span>
+        <span class="dossier-infoblok-waarde" id="dossier-eerste-gesprek"></span>
+      </div>
+      <div class="dossier-infoblok">
+        <svg class="icoon dossier-infoblok-icoon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span class="dossier-infoblok-label">Datum 2e gesprek</span>
+        <span class="dossier-infoblok-waarde" id="dossier-tweede-gesprek"></span>
+      </div>
     </div>
 
     <section class="dossier-sectie">
@@ -108,6 +118,10 @@
   <div class="bevestig-kaart" role="alertdialog" aria-modal="true" aria-labelledby="bevestig-titel">
     <h2 id="bevestig-titel">Update versturen naar HR?</h2>
     <p id="bevestig-tekst"></p>
+    <div class="form-veld bevestig-datumveld" id="bevestig-datumveld" hidden>
+      <label for="bevestig-datum-input">Voorkeursdatum (optioneel)</label>
+      <input type="datetime-local" id="bevestig-datum-input">
+    </div>
     <div class="bevestig-knoppen">
       <button type="button" class="btn btn-klein btn-secundair" id="bevestig-annuleren">Annuleren</button>
       <button type="button" class="btn btn-klein btn-primary" id="bevestig-ok">Versturen</button>
@@ -168,6 +182,15 @@
     const datum = new Date(isoDatum);
     if (isNaN(datum)) return "—";
     return datum.toLocaleDateString("nl-NL", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  }
+
+  // Voor de (optionele) gespreksdatums: alleen een datum, geen tijd —
+  // dat zijn immers losse datumvelden (type="date"), geen tijdstempel.
+  function formatteerDatumAlleen(isoDatum) {
+    if (!isoDatum) return "—";
+    const datum = new Date(isoDatum);
+    if (isNaN(datum)) return "—";
+    return datum.toLocaleDateString("nl-NL", { day: "numeric", month: "short", year: "numeric" });
   }
 
   // Status-label voor de leidinggevende: bij Beoordelen vereenvoudigd tot
@@ -257,6 +280,19 @@
     return knop;
   }
 
+  // Extra bijlagen (max 2, naast CV/motivatiebrief): alleen een download,
+  // bewust geen voorvertoning — dit kunnen uiteenlopende bestanden zijn
+  // (Groep 4 stap C, 16 dec).
+  function maakBijlageDownloadRij(label, bestandsnaam, url) {
+    const rij = document.createElement("div");
+    rij.className = "bijlage-rij";
+    const naam = document.createElement("span");
+    naam.innerHTML = icoonSvg("bestand") + `${label} — ${bestandsnaam || "onbekend bestand"}`;
+    rij.appendChild(naam);
+    rij.appendChild(maakDownloadKnop(url));
+    return rij;
+  }
+
   // Puur visueel label, geen eigen click-handler nodig: de hele
   // samenvatting-rij regelt het open-/dichtklappen al (native <details>).
   // Zonder dit was niet duidelijk dat de rij uberhaupt klikbaar is
@@ -330,11 +366,15 @@
     });
   }
 
-  function plaatsActie(id, actie) {
+  function plaatsActie(id, actie, voorkeursdatum) {
+    let tekst = actie.tekst(huidigeSollicitatie);
+    if (voorkeursdatum) {
+      tekst += ` Voorkeursdatum: ${formatteerDatum(voorkeursdatum)}.`;
+    }
     fetch("/api/afdelingshoofd/sollicitaties/" + encodeURIComponent(id) + "/reactie", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ tekst: actie.tekst(huidigeSollicitatie), actieType: actie.key })
+      body: JSON.stringify({ tekst, actieType: actie.key })
     })
       .then(response => {
         if (!response.ok) throw new Error("Status: " + response.status);
@@ -351,10 +391,20 @@
       });
   }
 
-  function vraagBevestiging(tekst) {
+  // toonDatumVeld: alleen bij "Uitnodigen" een optioneel datum+tijd-veld
+  // erbij, zodat de leidinggevende meteen een voorkeursmoment kan
+  // meegeven i.p.v. dat HR en leidinggevende eerst nog een paar keer
+  // heen en weer moeten over een geschikt moment (Wouter, 16 dec). Puur
+  // tekst in het bericht, geen apart dossierveld voor de leidinggevende
+  // — de echte, bevestigde gespreksdatum blijft HR-only (zie Groep 4B).
+  function vraagBevestiging(tekst, { toonDatumVeld = false } = {}) {
     return new Promise(resolve => {
       const overlay = document.getElementById("bevestig-overlay");
+      const datumVeld = document.getElementById("bevestig-datumveld");
+      const datumInput = document.getElementById("bevestig-datum-input");
       document.getElementById("bevestig-tekst").textContent = tekst;
+      datumVeld.hidden = !toonDatumVeld;
+      datumInput.value = "";
       overlay.hidden = false;
 
       function afsluiten(resultaat) {
@@ -366,9 +416,9 @@
       }
       const okKnop = document.getElementById("bevestig-ok");
       const annuleerKnop = document.getElementById("bevestig-annuleren");
-      function opOk() { afsluiten(true); }
-      function opAnnuleren() { afsluiten(false); }
-      function opOverlay(event) { if (event.target === overlay) afsluiten(false); }
+      function opOk() { afsluiten({ bevestigd: true, voorkeursdatum: toonDatumVeld ? datumInput.value : "" }); }
+      function opAnnuleren() { afsluiten({ bevestigd: false, voorkeursdatum: "" }); }
+      function opOverlay(event) { if (event.target === overlay) opAnnuleren(); }
       okKnop.addEventListener("click", opOk);
       annuleerKnop.addEventListener("click", opAnnuleren);
       overlay.addEventListener("click", opOverlay);
@@ -379,8 +429,9 @@
     knop.addEventListener("click", () => {
       const actie = ACTIES.find(a => a.key === knop.dataset.actie);
       if (!actie || !sollicitatieId || !huidigeSollicitatie) return;
-      vraagBevestiging(`Verstuur update naar HR: "${actie.tekst(huidigeSollicitatie)}"`).then(bevestigd => {
-        if (bevestigd) plaatsActie(sollicitatieId, actie);
+      const toonDatumVeld = actie.key === "uitnodigen";
+      vraagBevestiging(`Verstuur update naar HR: "${actie.tekst(huidigeSollicitatie)}"`, { toonDatumVeld }).then(resultaat => {
+        if (resultaat.bevestigd) plaatsActie(sollicitatieId, actie, resultaat.voorkeursdatum);
       });
     });
   });
@@ -420,6 +471,8 @@
       `${sollicitatie.voornaam || ""} ${sollicitatie.achternaam || ""}`.trim() || "(onbekend)";
     document.getElementById("dossier-vacature").textContent = sollicitatie.vacatureTitel || "Onbekend";
     document.getElementById("dossier-binnengekomen").textContent = formatteerDatum(sollicitatie.ingediendOp);
+    document.getElementById("dossier-eerste-gesprek").textContent = formatteerDatumAlleen(sollicitatie.eersteGesprekOp);
+    document.getElementById("dossier-tweede-gesprek").textContent = formatteerDatumAlleen(sollicitatie.tweedeGesprekOp);
 
     document.getElementById("dossier-status").textContent = statusLabelVoorLeidinggevende(sollicitatie);
 
@@ -450,6 +503,16 @@
       const briefUrl = "/api/afdelingshoofd/sollicitaties/" + encodeURIComponent(sollicitatie.id) + "/bijlage?veld=motivatiebrief";
       const briefNaam = sollicitatie.motivatiebriefOorspronkelijkeNaam || sollicitatie.motivatiebriefNaam;
       bijlagenWrap.appendChild(maakBijlageDetails("Motivatiebrief", briefNaam, briefUrl));
+    }
+    if (sollicitatie.extraBijlage1Naam) {
+      const url = "/api/afdelingshoofd/sollicitaties/" + encodeURIComponent(sollicitatie.id) + "/bijlage?veld=extraBijlage1";
+      const naam = sollicitatie.extraBijlage1OorspronkelijkeNaam || sollicitatie.extraBijlage1Naam;
+      bijlagenWrap.appendChild(maakBijlageDownloadRij("Extra bijlage", naam, url));
+    }
+    if (sollicitatie.extraBijlage2Naam) {
+      const url = "/api/afdelingshoofd/sollicitaties/" + encodeURIComponent(sollicitatie.id) + "/bijlage?veld=extraBijlage2";
+      const naam = sollicitatie.extraBijlage2OorspronkelijkeNaam || sollicitatie.extraBijlage2Naam;
+      bijlagenWrap.appendChild(maakBijlageDownloadRij("Extra bijlage", naam, url));
     }
     if (!bijlagenWrap.children.length) {
       bijlagenWrap.textContent = "Geen documenten aanwezig.";

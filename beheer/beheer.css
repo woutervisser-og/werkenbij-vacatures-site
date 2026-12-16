@@ -296,6 +296,7 @@ body.geen-toegang .beheer-geen-toegang { display: block; }
 .form-veld input[type="text"],
 .form-veld input[type="number"],
 .form-veld input[type="date"],
+.form-veld input[type="datetime-local"],
 .form-veld input[type="url"],
 .form-veld select,
 .form-veld textarea {
@@ -700,6 +701,20 @@ fieldset.header-keuze legend { font-size: 13.5px; font-weight: 700; color: #4a4a
   background-size: 16px;
 }
 
+/* Optionele gespreksdatums (Groep 4 stap B, 16 dec): zelfde opmaak als
+   de status-select hierboven, voor een consistent beeld in de
+   infoblokken-rij. */
+.dossier-infoblok-waarde input[type="date"] {
+  font-family: 'Open Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 8px 10px;
+  border: 1px solid #d8d8d4;
+  border-radius: 8px;
+  background: var(--og-white);
+  width: 100%;
+}
+
 .dossier-sectie {
   background: var(--og-white);
   border: 1px solid #e5e5e2;
@@ -744,6 +759,16 @@ fieldset.header-keuze legend { font-size: 13.5px; font-weight: 700; color: #4a4a
    open-/dichtklapbaar is, i.p.v. alleen de hele rij zelf klikbaar te maken
    zonder enige aanwijzing daarvoor (Wouter, 15 dec). */
 .bijlage-voorvertoon-knop { pointer-events: none; }
+
+/* Extra bijlagen (max 2, naast CV/motivatiebrief, Groep 4 stap C, 16
+   dec): alleen een download, geen <details>/voorvertoning — zelfde
+   uiterlijk als .bijlage-samenvatting, maar niet klikbaar/uitklapbaar. */
+.bijlage-rij {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 12px 14px; border: 1px solid #e5e5e2; border-radius: 10px;
+  font-size: 14px; font-weight: 600;
+}
+.bijlage-details + .bijlage-rij, .bijlage-rij + .bijlage-rij, .bijlage-rij + .bijlage-details, .bijlage-details + .bijlage-details { margin-top: 10px; }
 
 .dossier-verwijder-link {
   border: none; background: none; padding: 6px 0;
@@ -1016,6 +1041,8 @@ fieldset.header-keuze legend { font-size: 13.5px; font-weight: 700; color: #4a4a
 }
 .bevestig-kaart h2 { margin: 0 0 10px; font-size: 18px; color: var(--og-orange-dark); }
 .bevestig-kaart p { margin: 0 0 20px; font-size: 14px; color: #4a4a4a; line-height: 1.4; }
+.bevestig-datumveld { margin-bottom: 20px; }
+.bevestig-datumveld[hidden] { display: none; }
 .bevestig-knoppen { display: flex; justify-content: flex-end; gap: 10px; }
 
 /* Kandidaatdossier exporteren: de browser-printfunctie ("Opslaan als
