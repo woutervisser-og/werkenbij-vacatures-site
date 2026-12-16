@@ -296,6 +296,7 @@ body.geen-toegang .beheer-geen-toegang { display: block; }
 .form-veld input[type="text"],
 .form-veld input[type="number"],
 .form-veld input[type="date"],
+.form-veld input[type="datetime-local"],
 .form-veld input[type="url"],
 .form-veld select,
 .form-veld textarea {
@@ -1016,6 +1017,8 @@ fieldset.header-keuze legend { font-size: 13.5px; font-weight: 700; color: #4a4a
 }
 .bevestig-kaart h2 { margin: 0 0 10px; font-size: 18px; color: var(--og-orange-dark); }
 .bevestig-kaart p { margin: 0 0 20px; font-size: 14px; color: #4a4a4a; line-height: 1.4; }
+.bevestig-datumveld { margin-bottom: 20px; }
+.bevestig-datumveld[hidden] { display: none; }
 .bevestig-knoppen { display: flex; justify-content: flex-end; gap: 10px; }
 
 /* Kandidaatdossier exporteren: de browser-printfunctie ("Opslaan als
