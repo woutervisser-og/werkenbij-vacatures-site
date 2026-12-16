@@ -84,6 +84,13 @@ function toEntity(id, sollicitatie, { ingediendOp, toegevoegdDoor, toestemmingGe
     cvOorspronkelijkeNaam: sollicitatie.cvOorspronkelijkeNaam || "",
     motivatiebriefNaam: sollicitatie.motivatiebriefNaam || "",
     motivatiebriefOorspronkelijkeNaam: sollicitatie.motivatiebriefOorspronkelijkeNaam || "",
+    // Max 2 extra, optionele bijlagen naast CV/motivatiebrief (Groep 4
+    // stap C, 16 dec) — puur downloads in het dossier, geen voorvertoning
+    // (zie maakBijlageDownloadRij in de dossierschermen).
+    extraBijlage1Naam: sollicitatie.extraBijlage1Naam || "",
+    extraBijlage1OorspronkelijkeNaam: sollicitatie.extraBijlage1OorspronkelijkeNaam || "",
+    extraBijlage2Naam: sollicitatie.extraBijlage2Naam || "",
+    extraBijlage2OorspronkelijkeNaam: sollicitatie.extraBijlage2OorspronkelijkeNaam || "",
     status,
     statusHistoryJson: JSON.stringify([
       { from: null, to: status, timestamp: ingediendOp, user: toegevoegdDoor || "kandidaat" }
@@ -165,6 +172,10 @@ function toSollicitatieDto(entity) {
     cvOorspronkelijkeNaam: entity.cvOorspronkelijkeNaam,
     motivatiebriefNaam: entity.motivatiebriefNaam,
     motivatiebriefOorspronkelijkeNaam: entity.motivatiebriefOorspronkelijkeNaam,
+    extraBijlage1Naam: entity.extraBijlage1Naam || "",
+    extraBijlage1OorspronkelijkeNaam: entity.extraBijlage1OorspronkelijkeNaam || "",
+    extraBijlage2Naam: entity.extraBijlage2Naam || "",
+    extraBijlage2OorspronkelijkeNaam: entity.extraBijlage2OorspronkelijkeNaam || "",
     status: entity.status,
     statusHistory: JSON.parse(entity.statusHistoryJson || "[]"),
     notities: entity.notities || "",
@@ -249,16 +260,37 @@ function toSollicitatieDtoVoorAfdelingshoofd(entity) {
   return dto;
 }
 
+// Centrale whitelist voor het ?veld=-queryparameter van de bijlage-
+// downloadendpoints (SollicitatieBijlage, AfdelingshoofdBijlage) — zo
+// staat de koppeling tussen een veldnaam en de bijbehorende entity-
+// kolommen maar op 1 plek (Groep 4 stap C, 16 dec).
+const BIJLAGE_VELDEN = {
+  cv: { naam: "cvNaam", oorspronkelijkeNaam: "cvOorspronkelijkeNaam" },
+  motivatiebrief: { naam: "motivatiebriefNaam", oorspronkelijkeNaam: "motivatiebriefOorspronkelijkeNaam" },
+  extraBijlage1: { naam: "extraBijlage1Naam", oorspronkelijkeNaam: "extraBijlage1OorspronkelijkeNaam" },
+  extraBijlage2: { naam: "extraBijlage2Naam", oorspronkelijkeNaam: "extraBijlage2OorspronkelijkeNaam" }
+};
+
+function bijlageVoorVeld(entity, veld) {
+  const mapping = BIJLAGE_VELDEN[veld] || BIJLAGE_VELDEN.cv;
+  return {
+    blobNaam: entity[mapping.naam] || "",
+    oorspronkelijkeNaam: entity[mapping.oorspronkelijkeNaam] || ""
+  };
+}
+
 module.exports = {
   PARTITION_KEY,
   ALLOWED_STATUSSEN,
   BORD_FASES,
   ON_HOLD_STATUS,
   EXIT_STATUSSEN,
+  BIJLAGE_VELDEN,
   getSollicitatiesTableClient,
   toEntity,
   toSollicitatieDto,
   toSollicitatieDtoVoorAfdelingshoofd,
+  bijlageVoorVeld,
   metNieuweStatusHistory,
   metNieuweReactie,
   metGewijzigdePin,

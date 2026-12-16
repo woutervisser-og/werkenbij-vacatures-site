@@ -97,6 +97,13 @@ module.exports = async function (context, req) {
       throw error;
     }
 
+    // Max 2 extra, optionele bijlagen (Groep 4 stap C): net als cv/
+    // motivatiebrief al apart geupload via CvUpload, hier alleen de
+    // verwijzing ernaar. Alles voorbij de 2e wordt genegeerd i.p.v.
+    // afgewezen — het publieke formulier staat zelf al nooit meer dan 2
+    // extra velden toe, dus dit is puur een defensieve ondergrens.
+    const extraBijlagen = Array.isArray(input.extraBijlagen) ? input.extraBijlagen.slice(0, 2) : [];
+
     const id = randomUUID();
     const ingediendOp = new Date().toISOString();
     const entity = toEntity(
@@ -112,7 +119,11 @@ module.exports = async function (context, req) {
         cvNaam: input.cv.naam,
         cvOorspronkelijkeNaam: input.cv.oorspronkelijkeNaam,
         motivatiebriefNaam: input.motivatiebrief && input.motivatiebrief.naam,
-        motivatiebriefOorspronkelijkeNaam: input.motivatiebrief && input.motivatiebrief.oorspronkelijkeNaam
+        motivatiebriefOorspronkelijkeNaam: input.motivatiebrief && input.motivatiebrief.oorspronkelijkeNaam,
+        extraBijlage1Naam: extraBijlagen[0] && extraBijlagen[0].naam,
+        extraBijlage1OorspronkelijkeNaam: extraBijlagen[0] && extraBijlagen[0].oorspronkelijkeNaam,
+        extraBijlage2Naam: extraBijlagen[1] && extraBijlagen[1].naam,
+        extraBijlage2OorspronkelijkeNaam: extraBijlagen[1] && extraBijlagen[1].oorspronkelijkeNaam
       },
       { ingediendOp, toestemmingGegevenOp: ingediendOp }
     );

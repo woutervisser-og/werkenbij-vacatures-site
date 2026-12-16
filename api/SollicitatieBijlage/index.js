@@ -1,14 +1,14 @@
 const path = require("path");
-const { getSollicitatiesTableClient, PARTITION_KEY } = require("../shared/sollicitatiesTable");
+const { getSollicitatiesTableClient, PARTITION_KEY, BIJLAGE_VELDEN, bijlageVoorVeld } = require("../shared/sollicitatiesTable");
 const { getCvBijlagenContainerClient, TOEGESTANE_EXTENSIES } = require("../shared/cvBijlagenContainer");
 
-// Streamt een CV of motivatiebrief. Toegang wordt beperkt via de
-// route-restrictie op /api/sollicitatiebeheer/* in staticwebapp.config.json:
-// de bijlagen zelf staan in een private container, dit is de enige manier
-// om ze op te vragen.
+// Streamt een CV, motivatiebrief of extra bijlage. Toegang wordt beperkt
+// via de route-restrictie op /api/sollicitatiebeheer/* in
+// staticwebapp.config.json: de bijlagen zelf staan in een private
+// container, dit is de enige manier om ze op te vragen.
 module.exports = async function (context, req) {
   const id = context.bindingData.id;
-  const veld = req.query.veld === "motivatiebrief" ? "motivatiebrief" : "cv";
+  const veld = Object.keys(BIJLAGE_VELDEN).includes(req.query.veld) ? req.query.veld : "cv";
   // ?weergave=inline: voor de PDF-voorvertoning in het dossier (<iframe>),
   // i.p.v. een downloaddialoog te forceren. De downloadknop blijft zonder
   // deze parameter werken (standaard attachment). fetch()-gebruik (de
@@ -20,10 +20,7 @@ module.exports = async function (context, req) {
     const tableClient = await getSollicitatiesTableClient();
     const sollicitatie = await tableClient.getEntity(PARTITION_KEY, id);
 
-    const blobNaam = veld === "motivatiebrief" ? sollicitatie.motivatiebriefNaam : sollicitatie.cvNaam;
-    const oorspronkelijkeNaam = veld === "motivatiebrief"
-      ? sollicitatie.motivatiebriefOorspronkelijkeNaam
-      : sollicitatie.cvOorspronkelijkeNaam;
+    const { blobNaam, oorspronkelijkeNaam } = bijlageVoorVeld(sollicitatie, veld);
 
     if (!blobNaam) {
       context.res = { status: 404, body: { error: "Geen bijlage aanwezig" } };

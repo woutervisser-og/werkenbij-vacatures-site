@@ -1,15 +1,15 @@
 const path = require("path");
-const { getSollicitatiesTableClient, PARTITION_KEY } = require("../shared/sollicitatiesTable");
+const { getSollicitatiesTableClient, PARTITION_KEY, BIJLAGE_VELDEN, bijlageVoorVeld } = require("../shared/sollicitatiesTable");
 const { getCvBijlagenContainerClient, TOEGESTANE_EXTENSIES } = require("../shared/cvBijlagenContainer");
 const { toegestaneVacatureIds } = require("../shared/afdelingshoofdToegang");
 const { huidigeGebruiker } = require("../shared/huidigeGebruiker");
 
 // Zelfde als SollicitatieBijlage (HR-only), maar met de afdelingsscope-check
-// ervoor: een afdelingshoofd mag alleen een CV/motivatiebrief downloaden
-// van een sollicitatie binnen zijn eigen afdeling(en).
+// ervoor: een afdelingshoofd mag alleen een bijlage downloaden van een
+// sollicitatie binnen zijn eigen afdeling(en).
 module.exports = async function (context, req) {
   const id = context.bindingData.id;
-  const veld = req.query.veld === "motivatiebrief" ? "motivatiebrief" : "cv";
+  const veld = Object.keys(BIJLAGE_VELDEN).includes(req.query.veld) ? req.query.veld : "cv";
   // Zie SollicitatieBijlage voor waarom dit nodig is (PDF-voorvertoning).
   const inline = req.query.weergave === "inline";
   const email = huidigeGebruiker(req);
@@ -25,10 +25,7 @@ module.exports = async function (context, req) {
       return;
     }
 
-    const blobNaam = veld === "motivatiebrief" ? sollicitatie.motivatiebriefNaam : sollicitatie.cvNaam;
-    const oorspronkelijkeNaam = veld === "motivatiebrief"
-      ? sollicitatie.motivatiebriefOorspronkelijkeNaam
-      : sollicitatie.cvOorspronkelijkeNaam;
+    const { blobNaam, oorspronkelijkeNaam } = bijlageVoorVeld(sollicitatie, veld);
 
     if (!blobNaam) {
       context.res = { status: 404, body: { error: "Geen bijlage aanwezig" } };

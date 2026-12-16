@@ -521,6 +521,14 @@ ${bouwJsonLd(vacature)}
   .form-veld-consent input[type="checkbox"] { width: auto; margin-top: 3px; flex-shrink: 0; }
   .form-veld-consent label { font-weight: 400; font-size: 13.5px; line-height: 1.5; margin-bottom: 0; }
   #sollicitatie-form fieldset[disabled] { opacity: 0.6; }
+  #extra-bijlage-toevoegen-btn { margin-bottom: 18px; }
+  /* .btn heeft display:inline-flex (styles.css), wat de browserstandaard
+     [hidden] { display:none } overschrijft — zonder dit bleef de knop
+     ook zichtbaar nadat het maximum van 2 extra bijlagen was bereikt. */
+  #extra-bijlage-toevoegen-btn[hidden] { display: none; }
+  .form-veld-extra-bijlage-rij { display: flex; align-items: center; gap: 10px; }
+  .form-veld-extra-bijlage-rij input[type="file"] { flex: 1 1 auto; width: auto; }
+  .extra-bijlage-verwijderen-btn { flex-shrink: 0; background: none; border: none; color: #b3261e; font-size: 13px; font-weight: 600; text-decoration: underline; cursor: pointer; padding: 0; }
 </style>
 </head>
 <body class="${heeftHeaderMedia ? "pagina-met-hero" : ""}">
@@ -602,6 +610,8 @@ ${renderBroodkruimel(vacature, taalcode, t)}
         <label for="motivation_letter">${t("form.motivatiebriefLabel")}</label>
         <input type="file" id="motivation_letter" name="motivation_letter" accept=".pdf,.doc,.docx">
       </div>
+      <div id="extra-bijlagen-container"></div>
+      <button type="button" class="btn btn-secondary" id="extra-bijlage-toevoegen-btn">${t("form.extraBijlageToevoegen")}</button>
       <div class="form-veld form-veld-consent">
         <input type="checkbox" id="consent" name="consent" required>
         <label for="consent">${t("form.consentLabel")}</label>
@@ -642,6 +652,9 @@ ${renderBroodkruimel(vacature, taalcode, t)}
   window.OG_FORM_TEKSTEN = ${JSON.stringify({
     cvVeldnaam: t("form.cvVeldnaam"),
     motivatiebriefVeldnaam: t("form.motivatiebriefVeldnaam"),
+    extraBijlageVeldnaam: t("form.extraBijlageVeldnaam"),
+    extraBijlageToevoegen: t("form.extraBijlageToevoegen"),
+    extraBijlageVerwijderen: t("form.extraBijlageVerwijderen"),
     cvVerplicht: t("form.cvVerplicht"),
     bestandTypeFout: t("form.bestandTypeFout"),
     bestandGrootteFout: t("form.bestandGrootteFout"),

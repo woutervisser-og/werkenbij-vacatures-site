@@ -276,6 +276,19 @@
     return knop;
   }
 
+  // Extra bijlagen (max 2, naast CV/motivatiebrief): alleen een download,
+  // bewust geen voorvertoning — dit kunnen uiteenlopende bestanden zijn
+  // (Groep 4 stap C, 16 dec).
+  function maakBijlageDownloadRij(label, bestandsnaam, url) {
+    const rij = document.createElement("div");
+    rij.className = "bijlage-rij";
+    const naam = document.createElement("span");
+    naam.innerHTML = icoonSvg("bestand") + `${label} — ${bestandsnaam || "onbekend bestand"}`;
+    rij.appendChild(naam);
+    rij.appendChild(maakDownloadKnop(url));
+    return rij;
+  }
+
   // Puur visueel label, geen eigen click-handler nodig: de hele
   // samenvatting-rij regelt het open-/dichtklappen al (native <details>).
   // Zonder dit was niet duidelijk dat de rij uberhaupt klikbaar is
@@ -413,6 +426,16 @@
       const briefUrl = "/api/sollicitatiebeheer/" + encodeURIComponent(sollicitatie.id) + "/bijlage?veld=motivatiebrief";
       const briefNaam = sollicitatie.motivatiebriefOorspronkelijkeNaam || sollicitatie.motivatiebriefNaam;
       bijlagenWrap.appendChild(maakBijlageDetails("Motivatiebrief", briefNaam, briefUrl));
+    }
+    if (sollicitatie.extraBijlage1Naam) {
+      const url = "/api/sollicitatiebeheer/" + encodeURIComponent(sollicitatie.id) + "/bijlage?veld=extraBijlage1";
+      const naam = sollicitatie.extraBijlage1OorspronkelijkeNaam || sollicitatie.extraBijlage1Naam;
+      bijlagenWrap.appendChild(maakBijlageDownloadRij("Extra bijlage", naam, url));
+    }
+    if (sollicitatie.extraBijlage2Naam) {
+      const url = "/api/sollicitatiebeheer/" + encodeURIComponent(sollicitatie.id) + "/bijlage?veld=extraBijlage2";
+      const naam = sollicitatie.extraBijlage2OorspronkelijkeNaam || sollicitatie.extraBijlage2Naam;
+      bijlagenWrap.appendChild(maakBijlageDownloadRij("Extra bijlage", naam, url));
     }
 
     // 1 dropdown, 3 duidelijk gescheiden groepen (optgroup): "Fase" voor de

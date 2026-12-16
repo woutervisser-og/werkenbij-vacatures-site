@@ -760,6 +760,16 @@ fieldset.header-keuze legend { font-size: 13.5px; font-weight: 700; color: #4a4a
    zonder enige aanwijzing daarvoor (Wouter, 15 dec). */
 .bijlage-voorvertoon-knop { pointer-events: none; }
 
+/* Extra bijlagen (max 2, naast CV/motivatiebrief, Groep 4 stap C, 16
+   dec): alleen een download, geen <details>/voorvertoning — zelfde
+   uiterlijk als .bijlage-samenvatting, maar niet klikbaar/uitklapbaar. */
+.bijlage-rij {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 12px 14px; border: 1px solid #e5e5e2; border-radius: 10px;
+  font-size: 14px; font-weight: 600;
+}
+.bijlage-details + .bijlage-rij, .bijlage-rij + .bijlage-rij, .bijlage-rij + .bijlage-details, .bijlage-details + .bijlage-details { margin-top: 10px; }
+
 .dossier-verwijder-link {
   border: none; background: none; padding: 6px 0;
   font-size: 13px; color: #b3261e; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;

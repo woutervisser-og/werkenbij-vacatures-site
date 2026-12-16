@@ -18,6 +18,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const TOEGESTANE_EXTENSIES = [".pdf", ".doc", ".docx"];
   const MAX_BESTANDSGROOTTE = 5 * 1024 * 1024; // 5MB
+  const MAX_EXTRA_BIJLAGEN = 2;
 
   // Zelfde patronen als de server (api/SollicitatieCreate): internationaal
   // bedoeld, dus geen land-specifiek formaat. Telefoon is optioneel, wordt
@@ -66,6 +67,66 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  // Max 2 extra, optionele bijlagen naast CV/motivatiebrief, via een
+  // "+ Nog een bestand toevoegen"-knop i.p.v. vaste velden (Iska/Wouter,
+  // 16 dec). Geen eigen omschrijving per bestand, de bestandsnaam is
+  // genoeg (zelfde eisen als CV/motivatiebrief).
+  const extraBijlagenContainer = document.getElementById("extra-bijlagen-container");
+  const extraBijlageToevoegenKnop = document.getElementById("extra-bijlage-toevoegen-btn");
+  let extraBijlageVolgnummer = 0;
+
+  function voegExtraBijlageVeldToe() {
+    extraBijlageVolgnummer += 1;
+    const veldId = "extra_bijlage_" + extraBijlageVolgnummer;
+
+    const wrap = document.createElement("div");
+    wrap.className = "form-veld form-veld-extra-bijlage";
+
+    const label = document.createElement("label");
+    label.setAttribute("for", veldId);
+    label.textContent = teksten.extraBijlageVeldnaam;
+    wrap.appendChild(label);
+
+    const rij = document.createElement("div");
+    rij.className = "form-veld-extra-bijlage-rij";
+
+    const input = document.createElement("input");
+    input.type = "file";
+    input.id = veldId;
+    input.name = veldId;
+    input.accept = ".pdf,.doc,.docx";
+    rij.appendChild(input);
+
+    const verwijderKnop = document.createElement("button");
+    verwijderKnop.type = "button";
+    verwijderKnop.className = "extra-bijlage-verwijderen-btn";
+    verwijderKnop.textContent = teksten.extraBijlageVerwijderen;
+    verwijderKnop.addEventListener("click", () => {
+      wrap.remove();
+      werkExtraBijlageKnopBij();
+    });
+    rij.appendChild(verwijderKnop);
+
+    wrap.appendChild(rij);
+    extraBijlagenContainer.appendChild(wrap);
+    werkExtraBijlageKnopBij();
+  }
+
+  function werkExtraBijlageKnopBij() {
+    const aantal = extraBijlagenContainer.children.length;
+    extraBijlageToevoegenKnop.hidden = aantal >= MAX_EXTRA_BIJLAGEN;
+  }
+
+  if (extraBijlageToevoegenKnop) {
+    extraBijlageToevoegenKnop.addEventListener("click", voegExtraBijlageVeldToe);
+  }
+
+  function huidigeExtraBijlageBestanden() {
+    return Array.from(extraBijlagenContainer.querySelectorAll('input[type="file"]'))
+      .map(input => input.files[0])
+      .filter(Boolean);
+  }
+
   form.addEventListener("submit", event => {
     event.preventDefault();
     toonStatus("", null);
@@ -108,15 +169,23 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
+    const extraBijlageBestanden = huidigeExtraBijlageBestanden();
+    const extraBijlageFout = extraBijlageBestanden.map(file => valideerBestand(file, teksten.extraBijlageVeldnaam)).find(Boolean);
+    if (extraBijlageFout) {
+      toonStatus(extraBijlageFout, "fout");
+      return;
+    }
+
     veldenset.disabled = true;
     submitKnop.textContent = teksten.bezigMetVersturen;
     toonStatus("", null);
 
     Promise.all([
       uploadBestand(cvBestand),
-      motivatiebriefBestand ? uploadBestand(motivatiebriefBestand) : Promise.resolve(null)
+      motivatiebriefBestand ? uploadBestand(motivatiebriefBestand) : Promise.resolve(null),
+      Promise.all(extraBijlageBestanden.map(uploadBestand))
     ])
-      .then(([cv, motivatiebrief]) => {
+      .then(([cv, motivatiebrief, extraBijlagen]) => {
         return fetch("/api/sollicitaties", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -129,7 +198,8 @@ document.addEventListener("DOMContentLoaded", () => {
             motivatie: form.motivation.value,
             toestemmingGegeven: form.consent.checked,
             cv,
-            motivatiebrief
+            motivatiebrief,
+            extraBijlagen
           })
         });
       })
