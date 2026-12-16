@@ -681,9 +681,23 @@ fieldset.header-keuze legend { font-size: 13.5px; font-weight: 700; color: #4a4a
   font-family: 'Open Sans', sans-serif;
   font-size: 14px;
   font-weight: 700;
-  padding: 8px 10px;
+  padding: 8px 32px 8px 10px;
   border: 1px solid #d8d8d4;
   border-radius: 8px;
+  /* appearance:none + eigen pijltje i.p.v. de browserstandaard: de
+     ingebouwde select-chrome voegt per browser een net wat andere
+     eigen binnenruimte toe boven op de padding hierboven, waardoor
+     "X dagen geleden gewijzigd" eronder nooit exact uitlijnde met de
+     geselecteerde tekst (Wouter, 16 dec). Zo is de linker inspring
+     overal exact 10px (+1px rand), gelijk aan .wijziging-tijdstip. */
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-color: var(--og-white);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231A1A1A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 16px;
 }
 
 .dossier-sectie {
