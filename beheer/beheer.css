@@ -634,6 +634,12 @@ fieldset.header-keuze legend { font-size: 13.5px; font-weight: 700; color: #4a4a
 /* Tijd sinds de laatste statuswijziging (of het indienen, als er nog
    geen wijziging is geweest) — platte tekst, geen kleur (meer). */
 .wijziging-tijdstip { font-size: 13px; color: #55554f; }
+/* Links uitgelijnd op de tekst in de status-select hierboven (10px
+   padding + 1px rand), niet op de buitenrand van de select — anders
+   oogt het springerig zodra de rij wrapt op een smallere kolom (Wouter,
+   16 dec). Alleen in het dossier-statusblok: de .wijziging-tijdstip-cel
+   in de sollicitatielijst (tabel) moet dit niet meekrijgen. */
+.dossier-infoblok-status-rij .wijziging-tijdstip { padding-left: 11px; }
 
 .sollicitatie-rij-klikbaar { cursor: pointer; }
 .sollicitatie-rij-klikbaar:hover { background: var(--og-cream); }
