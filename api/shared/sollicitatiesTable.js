@@ -172,7 +172,11 @@ function toSollicitatieDto(entity) {
     toestemmingGegevenOp: entity.toestemmingGegevenOp || "",
     gelezenOp: entity.gelezenOp || "",
     reacties: JSON.parse(entity.reactiesJson || "[]"),
-    ingediendOp: entity.ingediendOp
+    ingediendOp: entity.ingediendOp,
+    // Optioneel, door HR in te vullen (datum, geen tijd) zodra een gesprek
+    // gepland is — puur informatief, geen koppeling met de status zelf.
+    eersteGesprekOp: entity.eersteGesprekOp || "",
+    tweedeGesprekOp: entity.tweedeGesprekOp || ""
   };
 }
 

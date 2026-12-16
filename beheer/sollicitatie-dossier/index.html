@@ -79,6 +79,20 @@
           <span class="wijziging-tijdstip" id="aging-indicator"></span>
         </div>
       </div>
+      <div class="dossier-infoblok">
+        <svg class="icoon dossier-infoblok-icoon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span class="dossier-infoblok-label">Datum 1e gesprek</span>
+        <div class="dossier-infoblok-waarde">
+          <input type="date" id="eerste-gesprek-input">
+        </div>
+      </div>
+      <div class="dossier-infoblok">
+        <svg class="icoon dossier-infoblok-icoon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span class="dossier-infoblok-label">Datum 2e gesprek</span>
+        <div class="dossier-infoblok-waarde">
+          <input type="date" id="tweede-gesprek-input">
+        </div>
+      </div>
     </div>
     <p class="print-only" id="print-status-tekst"></p>
 
@@ -443,6 +457,16 @@
     statusSelect.onchange = () => wijzigStatus(sollicitatie.id, statusSelect.value);
     document.getElementById("print-status-tekst").textContent = FASE_LABELS[sollicitatie.status] || sollicitatie.status;
 
+    // Optionele gespreksdatums (Groep 4 stap B, 16 dec): puur informatief,
+    // los van de status, zelfde auto-opslaan-bij-wijzigen-aanpak als de
+    // status-select hierboven (geen aparte opslaanknop).
+    const eersteGesprekInput = document.getElementById("eerste-gesprek-input");
+    eersteGesprekInput.value = sollicitatie.eersteGesprekOp || "";
+    eersteGesprekInput.onchange = () => wijzigGespreksdatum(sollicitatie.id, "eersteGesprekOp", eersteGesprekInput.value);
+    const tweedeGesprekInput = document.getElementById("tweede-gesprek-input");
+    tweedeGesprekInput.value = sollicitatie.tweedeGesprekOp || "";
+    tweedeGesprekInput.onchange = () => wijzigGespreksdatum(sollicitatie.id, "tweedeGesprekOp", tweedeGesprekInput.value);
+
     const history = sollicitatie.statusHistory || [];
     const laatsteTijdstip = history.length ? history[history.length - 1].timestamp : sollicitatie.ingediendOp;
     const dagen = dagenSinds(laatsteTijdstip);
@@ -642,6 +666,22 @@
       });
       container.appendChild(meerKnop);
     }
+  }
+
+  function wijzigGespreksdatum(id, veld, waarde) {
+    fetch("/api/sollicitatiebeheer/" + encodeURIComponent(id), {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ [veld]: waarde })
+    })
+      .then(response => {
+        if (!response.ok) throw new Error("Status: " + response.status);
+        toonMelding("Gespreksdatum bijgewerkt.", "ok");
+      })
+      .catch(error => {
+        toonMelding("Gespreksdatum bijwerken is mislukt.", "fout");
+        console.error(error);
+      });
   }
 
   function wijzigStatus(id, status) {

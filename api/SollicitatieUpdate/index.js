@@ -35,6 +35,16 @@ function sanitizeerNotities(html) {
 // gebruikt dit zowel voor de "Ongelezen"-badge (gelezenOp nog leeg) als
 // voor "Ongelezen reactie" (een reactie van de leidinggevende ná de
 // laatste keer dat HR het dossier opende).
+//
+// eersteGesprekOp/tweedeGesprekOp: optionele, puur informatieve datums
+// (geen tijd) die HR los van de status kan bijhouden (Wouter, 16 dec,
+// Groep 4 stap B). Leeg (lege string) maakt 'm weer leeg.
+function geldigeOptioneleDatum(waarde) {
+  if (waarde === undefined) return true;
+  if (waarde === "") return true;
+  return typeof waarde === "string" && !isNaN(Date.parse(waarde));
+}
+
 module.exports = async function (context, req) {
   const id = context.bindingData.id;
   const input = req.body || {};
@@ -42,9 +52,11 @@ module.exports = async function (context, req) {
   const heeftStatus = input.status !== undefined;
   const heeftNotities = input.notities !== undefined;
   const heeftGelezen = input.markeerGelezen === true;
+  const heeftEersteGesprekOp = input.eersteGesprekOp !== undefined;
+  const heeftTweedeGesprekOp = input.tweedeGesprekOp !== undefined;
 
-  if (!heeftStatus && !heeftNotities && !heeftGelezen) {
-    context.res = { status: 400, body: { error: "Geef status, notities en/of markeerGelezen mee om te wijzigen" } };
+  if (!heeftStatus && !heeftNotities && !heeftGelezen && !heeftEersteGesprekOp && !heeftTweedeGesprekOp) {
+    context.res = { status: 400, body: { error: "Geef status, notities, markeerGelezen, eersteGesprekOp en/of tweedeGesprekOp mee om te wijzigen" } };
     return;
   }
   if (heeftStatus && !ALLOWED_STATUSSEN.includes(input.status)) {
@@ -52,6 +64,10 @@ module.exports = async function (context, req) {
       status: 400,
       body: { error: `Ongeldige status, kies uit: ${ALLOWED_STATUSSEN.join(", ")}` }
     };
+    return;
+  }
+  if (!geldigeOptioneleDatum(input.eersteGesprekOp) || !geldigeOptioneleDatum(input.tweedeGesprekOp)) {
+    context.res = { status: 400, body: { error: "Ongeldige gespreksdatum" } };
     return;
   }
 
@@ -82,6 +98,12 @@ module.exports = async function (context, req) {
     }
     if (heeftGelezen) {
       bijgewerkt.gelezenOp = new Date().toISOString();
+    }
+    if (heeftEersteGesprekOp) {
+      bijgewerkt.eersteGesprekOp = input.eersteGesprekOp;
+    }
+    if (heeftTweedeGesprekOp) {
+      bijgewerkt.tweedeGesprekOp = input.tweedeGesprekOp;
     }
 
     await tableClient.updateEntity(bijgewerkt, "Replace");
